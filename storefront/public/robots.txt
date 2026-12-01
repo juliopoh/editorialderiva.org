@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /carrito/
+Sitemap: https://editorialderiva.org/sitemap.xml
