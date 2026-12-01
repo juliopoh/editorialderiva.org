@@ -11,6 +11,6 @@
 /* Preserve the original identity while the new storefront evolves. */
 .brand img{width:190px;height:auto;display:block}
 .footer-name{display:block;width:190px;height:39px;background:url('/logo.svg') center/contain no-repeat;filter:invert(1);font-size:0}
-.card-add{margin-top:8px;background:transparent;border:1px solid var(--ink);padding:7px 10px;font-size:12px}.card-add:hover,.card-add[aria-pressed="true"]{background:var(--ink);color:#fff}
+.card-add{margin-top:8px;background:transparent;border:1px solid var(--ink);min-height:44px;padding:9px 12px;font-size:12px}.card-add:hover,.card-add[aria-pressed="true"]{background:var(--ink);color:#fff}
 :root{--ink:#111;--ocean:#111;--sea:#f2f2f2;--muted:#999;--line:#ddd}
 .hero{background:#f2f2f2}
