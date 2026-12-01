@@ -41,7 +41,7 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
   const payment = await fetch("https://webpay3gint.transbank.cl/rswebpaytransaction/api/webpay/v1.2/transactions", {
     method: "POST",
     headers: { "Tbk-Api-Key-Id": env.WEBPAY_COMMERCE_CODE, "Tbk-Api-Key-Secret": env.WEBPAY_API_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({ buy_order: reservationId, session_id: reservationId, amount, return_url: `${origin}/api/webpay/commit` }),
+    body: JSON.stringify({ buy_order: `ED-${reservationId.replaceAll("-", "").slice(0, 20)}`, session_id: reservationId, amount, return_url: `${origin}/api/webpay/commit` }),
   });
   const paymentData = await payment.json().catch(() => ({})) as { token?: string; url?: string };
   if (!payment.ok || !paymentData.token || !paymentData.url) return response({ error: "Payment unavailable" }, 502);
