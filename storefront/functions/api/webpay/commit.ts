@@ -19,9 +19,10 @@ const commit = async (request: Request, env: Env) => {
   });
   const data = await result.json().catch(() => ({}));
   if (!result.ok) return new Response(JSON.stringify({ error: "Webpay transaction could not be confirmed" }), { status: 502, headers: { "content-type": "application/json" } });
-  const payment = data as { session_id?: string; response_code?: number; status?: string };
+  const payment = data as { session_id?: string; buy_order?: string; amount?: number; response_code?: number; status?: string };
   const outcome = payment.response_code === 0 && payment.status === "AUTHORIZED" ? "paid" : "released";
   if (payment.session_id) await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/resolve_inventory`, { method: "POST", headers: { apikey: env.SUPABASE_SECRET_KEY, Authorization: `Bearer ${env.SUPABASE_SECRET_KEY}`, "content-type": "application/json" }, body: JSON.stringify({ p_id: payment.session_id, p_outcome: outcome }) });
+  if (payment.session_id) await fetch(`${env.SUPABASE_URL}/rest/v1/orders?id=eq.${encodeURIComponent(payment.session_id)}`, { method: "PATCH", headers: { apikey: env.SUPABASE_SECRET_KEY, Authorization: `Bearer ${env.SUPABASE_SECRET_KEY}`, "content-type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify({ status: outcome, webpay_buy_order: payment.buy_order ?? null, webpay_response_code: payment.response_code ?? null, webpay_status: payment.status ?? null, updated_at: new Date().toISOString() }) });
   const success = payment.response_code === 0 && payment.status === "AUTHORIZED";
   return Response.redirect(`${new URL(request.url).origin}/pago-exitoso/?status=${success ? "success" : "failed"}`, 303);
 };

@@ -45,5 +45,28 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
   });
   const paymentData = await payment.json().catch(() => ({})) as { token?: string; url?: string };
   if (!payment.ok || !paymentData.token || !paymentData.url) return response({ error: "Payment unavailable" }, 502);
+  const order = await fetch(`${env.SUPABASE_URL}/rest/v1/orders`, {
+    method: "POST",
+    headers: { apikey: env.SUPABASE_SECRET_KEY, Authorization: `Bearer ${env.SUPABASE_SECRET_KEY}`, "content-type": "application/json", Prefer: "return=minimal" },
+    body: JSON.stringify({
+      id: reservationId,
+      amount_clp: amount,
+      webpay_token: paymentData.token,
+      webpay_buy_order: `ED-${reservationId.replaceAll("-", "").slice(0, 20)}`,
+    }),
+  });
+  if (!order.ok) {
+    await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/resolve_inventory`, { method: "POST", headers: { apikey: env.SUPABASE_SECRET_KEY, Authorization: `Bearer ${env.SUPABASE_SECRET_KEY}`, "content-type": "application/json" }, body: JSON.stringify({ p_id: reservationId, p_outcome: "released" }) });
+    return response({ error: "Could not save order" }, 503);
+  }
+  const orderItems = await fetch(`${env.SUPABASE_URL}/rest/v1/order_items`, {
+    method: "POST",
+    headers: { apikey: env.SUPABASE_SECRET_KEY, Authorization: `Bearer ${env.SUPABASE_SECRET_KEY}`, "content-type": "application/json", Prefer: "return=minimal" },
+    body: JSON.stringify(books.map((book) => ({ order_id: reservationId, book_id: book.id, quantity: quantities[book.slug], unit_price_clp: book.price_clp }))),
+  });
+  if (!orderItems.ok) {
+    await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/resolve_inventory`, { method: "POST", headers: { apikey: env.SUPABASE_SECRET_KEY, Authorization: `Bearer ${env.SUPABASE_SECRET_KEY}`, "content-type": "application/json" }, body: JSON.stringify({ p_id: reservationId, p_outcome: "released" }) });
+    return response({ error: "Could not save order" }, 503);
+  }
   return response({ reservationId, status: "reserved", amount, token: paymentData.token, url: paymentData.url }, 201);
 };
