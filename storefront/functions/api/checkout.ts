@@ -12,12 +12,16 @@ const response = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 
 export const onRequestPost = async ({ request, env }: PagesContext) => {
-  let body: { items?: Item[]; phone?: string };
+  let body: { items?: Item[]; phone?: string; name?: string; address?: string; email?: string };
   try { body = await request.json(); } catch { return response({ error: "Invalid JSON" }, 400); }
   if (!Array.isArray(body.items) || body.items.length === 0 || body.items.length > 50)
     return response({ error: "Cart is empty or too large" }, 400);
   const phone = String(body.phone || '').trim();
   if (!/^\+?[0-9 ()-]{8,20}$/.test(phone)) return response({ error: "Ingresa un teléfono válido" }, 400);
+  const name = String(body.name || '').trim();
+  const address = String(body.address || '').trim();
+  const email = String(body.email || '').trim();
+  if (name.length < 2 || name.length > 120 || address.length < 5 || address.length > 240 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return response({ error: "Completa nombre, dirección y correo electrónico" }, 400);
 
   const items = body.items.map((item) => ({ slug: String(item.slug), quantity: Number(item.quantity) }));
   if (items.some((item) => !/^[a-z0-9][a-z0-9-]{1,120}$/.test(item.slug) || !Number.isSafeInteger(item.quantity) || item.quantity < 1 || item.quantity > 99))
@@ -53,6 +57,9 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
     body: JSON.stringify({
       id: reservationId,
       phone,
+      name,
+      address,
+      email,
       amount_clp: amount,
       webpay_token: paymentData.token,
       webpay_buy_order: `ED-${reservationId.replaceAll("-", "").slice(0, 20)}`,

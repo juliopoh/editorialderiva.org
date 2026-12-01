@@ -13,6 +13,7 @@
 .footer-name{display:block;width:190px;height:39px;background:url('/logo.svg') center/contain no-repeat;filter:invert(1);font-size:0}
 .payment-result h1{margin-bottom:18px}.payment-result p{max-width:52ch}
 .checkout-phone{display:flex;flex-direction:column;gap:8px;max-width:320px;margin:24px 0 14px;font-size:14px}.checkout-phone input{min-height:44px;border:1px solid var(--line);padding:8px 12px}.availability{font-size:14px;color:var(--muted);margin:0 0 18px}
+.checkout-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:700px;margin:32px 0 8px}.checkout-fields label{display:flex;flex-direction:column;gap:8px;font-size:14px}.checkout-fields input{min-height:44px;border:1px solid var(--line);padding:8px 12px}@media(max-width:700px){.checkout-fields{grid-template-columns:1fr}}
 .card-add{margin-top:8px;background:transparent;border:1px solid var(--ink);min-height:44px;padding:9px 12px;font-size:12px}.card-add:hover,.card-add[aria-pressed="true"]{background:var(--ink);color:#fff}
 :root{--ink:#111;--ocean:#111;--sea:#f2f2f2;--muted:#999;--line:#ddd}
 .hero{background:#f2f2f2}
