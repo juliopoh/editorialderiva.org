@@ -6,7 +6,7 @@ interface Env {
 }
 type PagesContext = { request: Request; env: Env };
 
-type Item = { bookId: string; quantity: number };
+type Item = { slug: string; quantity: number };
 
 const response = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -17,23 +17,24 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
   if (!Array.isArray(body.items) || body.items.length === 0 || body.items.length > 50)
     return response({ error: "Cart is empty or too large" }, 400);
 
-  const items = body.items.map((item) => ({ bookId: String(item.bookId), quantity: Number(item.quantity) }));
-  if (items.some((item) => !/^[0-9a-f-]{36}$/i.test(item.bookId) || !Number.isSafeInteger(item.quantity) || item.quantity < 1 || item.quantity > 99))
+  const items = body.items.map((item) => ({ slug: String(item.slug), quantity: Number(item.quantity) }));
+  if (items.some((item) => !/^[a-z0-9][a-z0-9-]{1,120}$/.test(item.slug) || !Number.isSafeInteger(item.quantity) || item.quantity < 1 || item.quantity > 99))
     return response({ error: "Invalid cart item" }, 400);
 
   const quantities: Record<string, number> = {};
-  for (const item of items) quantities[item.bookId] = (quantities[item.bookId] || 0) + item.quantity;
-  const ids = Object.keys(quantities);
-  const catalog = await fetch(`${env.SUPABASE_URL}/rest/v1/catalog_books?id=in.(${ids.join(",")})&select=id,price_clp,available_quantity`, { headers: { apikey: env.SUPABASE_SECRET_KEY, Authorization: `Bearer ${env.SUPABASE_SECRET_KEY}` } });
+  for (const item of items) quantities[item.slug] = (quantities[item.slug] || 0) + item.quantity;
+  const slugs = Object.keys(quantities);
+  const catalog = await fetch(`${env.SUPABASE_URL}/rest/v1/catalog_books?slug=in.(${slugs.map(encodeURIComponent).join(",")})&select=id,slug,price_clp,available_quantity`, { headers: { apikey: env.SUPABASE_SECRET_KEY, Authorization: `Bearer ${env.SUPABASE_SECRET_KEY}` } });
   if (!catalog.ok) return response({ error: "Catalog unavailable" }, 503);
-  const books = await catalog.json() as Array<{ id: string; price_clp: number; available_quantity: number }>;
-  if (books.length !== ids.length || books.some((book) => quantities[book.id] > book.available_quantity)) return response({ error: "Some books are unavailable" }, 409);
-  const amount = books.reduce((total, book) => total + book.price_clp * quantities[book.id], 0);
+  const books = await catalog.json() as Array<{ id: string; slug: string; price_clp: number; available_quantity: number }>;
+  if (books.length !== slugs.length || books.some((book) => quantities[book.slug] > book.available_quantity)) return response({ error: "Some books are unavailable" }, 409);
+  const amount = books.reduce((total, book) => total + book.price_clp * quantities[book.slug], 0);
+  const bookQuantities: Record<string, number> = Object.fromEntries(books.map((book) => [book.id, quantities[book.slug]]));
   const reservationId = crypto.randomUUID();
   const result = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/reserve_inventory`, {
     method: "POST",
     headers: { apikey: env.SUPABASE_SECRET_KEY, Authorization: `Bearer ${env.SUPABASE_SECRET_KEY}`, "content-type": "application/json" },
-    body: JSON.stringify({ p_id: reservationId, p_items: quantities }),
+    body: JSON.stringify({ p_id: reservationId, p_items: bookQuantities }),
   });
   if (!result.ok) return response({ error: "Some books are unavailable" }, 409);
   const origin = new URL(request.url).origin;
