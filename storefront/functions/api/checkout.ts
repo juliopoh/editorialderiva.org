@@ -1,6 +1,8 @@
 interface Env {
   SUPABASE_URL: string;
   SUPABASE_SECRET_KEY: string;
+  WEBPAY_COMMERCE_CODE: string;
+  WEBPAY_API_KEY: string;
 }
 type PagesContext = { request: Request; env: Env };
 
@@ -21,6 +23,12 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
 
   const quantities: Record<string, number> = {};
   for (const item of items) quantities[item.bookId] = (quantities[item.bookId] || 0) + item.quantity;
+  const ids = Object.keys(quantities);
+  const catalog = await fetch(`${env.SUPABASE_URL}/rest/v1/catalog_books?id=in.(${ids.join(",")})&select=id,price_clp,available_quantity`, { headers: { apikey: env.SUPABASE_SECRET_KEY, Authorization: `Bearer ${env.SUPABASE_SECRET_KEY}` } });
+  if (!catalog.ok) return response({ error: "Catalog unavailable" }, 503);
+  const books = await catalog.json() as Array<{ id: string; price_clp: number; available_quantity: number }>;
+  if (books.length !== ids.length || books.some((book) => quantities[book.id] > book.available_quantity)) return response({ error: "Some books are unavailable" }, 409);
+  const amount = books.reduce((total, book) => total + book.price_clp * quantities[book.id], 0);
   const reservationId = crypto.randomUUID();
   const result = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/reserve_inventory`, {
     method: "POST",
@@ -28,5 +36,13 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
     body: JSON.stringify({ p_id: reservationId, p_items: quantities }),
   });
   if (!result.ok) return response({ error: "Some books are unavailable" }, 409);
-  return response({ reservationId, status: "reserved", next: "webpay" }, 201);
+  const origin = new URL(request.url).origin;
+  const payment = await fetch("https://webpay3gint.transbank.cl/rswebpaytransaction/api/webpay/v1.2/transactions", {
+    method: "POST",
+    headers: { "Tbk-Api-Key-Id": env.WEBPAY_COMMERCE_CODE, "Tbk-Api-Key-Secret": env.WEBPAY_API_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ buy_order: reservationId, session_id: reservationId, amount, return_url: `${origin}/api/webpay/commit` }),
+  });
+  const paymentData = await payment.json().catch(() => ({})) as { token?: string; url?: string };
+  if (!payment.ok || !paymentData.token || !paymentData.url) return response({ error: "Payment unavailable" }, 502);
+  return response({ reservationId, status: "reserved", amount, token: paymentData.token, url: paymentData.url }, 201);
 };

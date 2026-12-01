@@ -1,4 +1,6 @@
 interface Env {
+  SUPABASE_URL: string;
+  SUPABASE_SECRET_KEY: string;
   WEBPAY_COMMERCE_CODE: string;
   WEBPAY_API_KEY: string;
 }
@@ -16,5 +18,8 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
   });
   const data = await result.json().catch(() => ({}));
   if (!result.ok) return new Response(JSON.stringify({ error: "Webpay transaction could not be confirmed" }), { status: 502, headers: { "content-type": "application/json" } });
+  const payment = data as { buy_order?: string; response_code?: number; status?: string };
+  const outcome = payment.response_code === 0 && payment.status === "AUTHORIZED" ? "paid" : "released";
+  if (payment.buy_order) await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/resolve_inventory`, { method: "POST", headers: { apikey: env.SUPABASE_SECRET_KEY, Authorization: `Bearer ${env.SUPABASE_SECRET_KEY}`, "content-type": "application/json" }, body: JSON.stringify({ p_id: payment.buy_order, p_outcome: outcome }) });
   return new Response(JSON.stringify(data), { headers: { "content-type": "application/json" } });
 };
