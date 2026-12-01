@@ -1,0 +1,19 @@
+---
+import Layout from '../layouts/Layout.astro';
+import {books} from '../lib/content';
+const catalog=books.map(b=>({id:b.id,title:b.title,price:b.price,image:b.image,slug:b.slug}));
+---
+<Layout title="Mi selección"><section class="wrap section"><div class="page-heading"><h1>Tu selección</h1><p>Reúne tus próximas lecturas y consulta su disponibilidad.</p></div><div id="selection" data-catalog={JSON.stringify(catalog)}></div><p role="status" id="cart-feedback"></p><noscript><p>Activa JavaScript para guardar una selección o <a href="mailto:contacto@editorialderiva.org">escríbenos para consultar por un libro</a>.</p></noscript></section>
+<script>
+import {readCart,saveCart} from '../lib/cart';
+const root=document.querySelector<HTMLElement>('#selection')!;
+const catalog: Array<{id:string;title:string;price:number;image:string;slug:string}>=JSON.parse(root.dataset.catalog!);
+const format=(n:number)=>new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(n);
+function element<K extends keyof HTMLElementTagNameMap>(tag:K,text?:string){const el=document.createElement(tag);if(text)el.textContent=text;return el}
+function render(){root.replaceChildren();const items=readCart().filter(i=>catalog.some(b=>b.id===i.id));
+if(!items.length){const empty=element('div');empty.className='empty-state';empty.append(element('h2','Tu próxima lectura te espera'),element('p','Todavía no has añadido libros a tu selección.'));const a=element('a','Explorar el catálogo');a.href='/catalogo/';a.className='button';empty.append(a);root.append(empty);return;}
+let total=0;const lines:string[]=[];
+for(const item of items){const book=catalog.find(b=>b.id===item.id)!;total+=book.price*item.quantity;lines.push(`${book.title} × ${item.quantity}`);const row=element('div');row.className='cart-row';const image=element('img');image.src=book.image;image.alt=`Portada de ${book.title}`;image.width=80;image.height=110;const info=element('div');const title=element('a',book.title);title.href=`/catalogo/${book.slug}/`;info.append(title,element('p',format(book.price)));const label=element('label','Cantidad');const quantity=element('input');quantity.type='number';quantity.min='1';quantity.max='99';quantity.value=String(item.quantity);quantity.setAttribute('aria-label',`Cantidad de ${book.title}`);quantity.addEventListener('change',()=>{const n=Number(quantity.value);if(!Number.isInteger(n)||n<1||n>99){quantity.value=String(item.quantity);return;}const next=readCart().map(i=>i.id===item.id?{...i,quantity:n}:i);if(!saveCart(next))document.querySelector('#cart-feedback')!.textContent='No pudimos guardar el cambio. Inténtalo de nuevo.';});label.append(quantity);const remove=element('button','Quitar');remove.className='text-button';remove.setAttribute('aria-label',`Quitar ${book.title}`);remove.addEventListener('click',()=>{if(!saveCart(readCart().filter(i=>i.id!==item.id)))document.querySelector('#cart-feedback')!.textContent='No pudimos quitar el libro. Inténtalo de nuevo.';});row.append(image,info,label,element('strong',format(book.price*item.quantity)),remove);root.append(row);}
+const summary=element('div');summary.className='cart-summary';summary.append(element('h2',`Subtotal ${format(total)}`),element('p','Disponibilidad y costo de envío por confirmar. Esta selección no reserva ejemplares.'));const contact=element('a','Consultar disponibilidad');contact.className='button';contact.href=`mailto:contacto@editorialderiva.org?subject=${encodeURIComponent('Consulta por una selección de libros')}&body=${encodeURIComponent('Hola, quisiera consultar disponibilidad y envío de:\n\n'+lines.join('\n')+'\n\nGracias.')}`;summary.append(contact);root.append(summary);}
+render();window.addEventListener('cart:change',render);window.addEventListener('storage',render);
+</script></Layout>

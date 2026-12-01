@@ -1,0 +1,262 @@
+{
+  "/private/tmp/editorialderiva-review/package.json": {
+    "mtime": 1796154066.9715626,
+    "ast_hash": "635998cac92adf10b4045aa2ab41bc7e",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/gatsby-config.js": {
+    "mtime": 1796154066.9690428,
+    "ast_hash": "f051422efc996c302c648270c396880b",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/gatsby-node.js": {
+    "mtime": 1796154066.9691372,
+    "ast_hash": "d04ef8992656e9e67d3d9e268a4922ea",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/api/commit.js": {
+    "mtime": 1796154066.9685442,
+    "ast_hash": "e91af7badcebdb73c1d7fb99230bd4bb",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/api/create.js": {
+    "mtime": 1796154066.9687047,
+    "ast_hash": "bfbed16f6f7e6aa86257920cab63decd",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/api/status.js": {
+    "mtime": 1796154066.9689238,
+    "ast_hash": "9744fabef495c6b001631eacce515d01",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/api/refund.js": {
+    "mtime": 1796154066.9688034,
+    "ast_hash": "5eedeefe01671f0ced80549ef04a3f8b",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/store.js": {
+    "mtime": 1796154066.9787686,
+    "ast_hash": "53f37c3ca364de2fe9808d6f6f373b4b",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/gatsby-plugin-theme-ui/index.js": {
+    "mtime": 1796154066.9739275,
+    "ast_hash": "01e99df5b9c8e91852d4da4393d81f21",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/gatsby-plugin-theme-ui/components.js": {
+    "mtime": 1796154066.9738293,
+    "ast_hash": "3b655d8af28fc20bc1fcbf0f727e63ec",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/utils/notify.js": {
+    "mtime": 1796154066.979315,
+    "ast_hash": "435440579fe8f78972bd38ec30881d0b",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/utils/db.js": {
+    "mtime": 1796154066.9792206,
+    "ast_hash": "3aae3b36bf41e98cf5512c8b873aba3e",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/components/layout.js": {
+    "mtime": 1796154066.972894,
+    "ast_hash": "68e47dfe0692835c021fbe20f345e663",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/components/item-list.js": {
+    "mtime": 1796154066.9728043,
+    "ast_hash": "57502243ec947afa2ace725f395d31ef",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/components/social-icons.js": {
+    "mtime": 1796154066.9733748,
+    "ast_hash": "94e1e84df105a222375f23c3ff248dd1",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/components/cart.js": {
+    "mtime": 1796154066.9721966,
+    "ast_hash": "0bec320eb8f17121fe6759190d3b411c",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/components/water.js": {
+    "mtime": 1796154066.973668,
+    "ast_hash": "1635f1257ee25a1f01605b08376b81f9",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/components/seo.js": {
+    "mtime": 1796154066.9732635,
+    "ast_hash": "dd4e8644a1600471ac82b7dbcdfdecb3",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/components/header.js": {
+    "mtime": 1796154066.9726036,
+    "ast_hash": "4203e4278e8ea27cd3124d09b8278b44",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/components/checkout-form.js": {
+    "mtime": 1796154066.972306,
+    "ast_hash": "bc0cb30e2f3858433cac3fa5c32bf49f",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/components/status.js": {
+    "mtime": 1796154066.9734764,
+    "ast_hash": "21854cd0f3c3d3ba6ac7783c655d97c5",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/components/item-card.js": {
+    "mtime": 1796154066.972713,
+    "ast_hash": "77c1c9c10ab8453dae12e2e7b596c1cd",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/components/blogroll.js": {
+    "mtime": 1796154066.9721,
+    "ast_hash": "e1f3623739f9ecc1c15e8318e6d765a2",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/components/quantity-picker.js": {
+    "mtime": 1796154066.9731443,
+    "ast_hash": "adff2a4247bb6f59ccc5623876dfa214",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/components/form.js": {
+    "mtime": 1796154066.9725027,
+    "ast_hash": "4d78cc755c1c923c9c5cc7bd60eca910",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/components/logo.js": {
+    "mtime": 1796154066.9730246,
+    "ast_hash": "4c34dfa7638a51f1fd8854a4ec794840",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/components/transaction-details.js": {
+    "mtime": 1796154066.9735708,
+    "ast_hash": "cba5477b86bdadefa2eb8105dd1658aa",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/components/footer.js": {
+    "mtime": 1796154066.9724078,
+    "ast_hash": "8824a8136cdbf02b58dd8dc16c0122a6",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/api/commit.js": {
+    "mtime": 1796154066.971819,
+    "ast_hash": "aa0e2bb93db4b1237b172d343739721f",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/api/create.js": {
+    "mtime": 1796154066.9719343,
+    "ast_hash": "b087b61ced83d266919787689d36ccb7",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/templates/blogPost.js": {
+    "mtime": 1796154066.9790342,
+    "ast_hash": "727d524ff8d8466bdc1e0ac0bc1e8d9c",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/pages/carrito.js": {
+    "mtime": 1796154066.9780889,
+    "ast_hash": "c6920c0d9e0e3562106b536d14c93695",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/pages/404.js": {
+    "mtime": 1796154066.9777977,
+    "ast_hash": "d95cb3ec57a8d3536ab4fe8041ed8080",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/pages/index.js": {
+    "mtime": 1796154066.9784336,
+    "ast_hash": "20065e57c56a326f522c4e1b47c57c73",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/pages/nosotros.js": {
+    "mtime": 1796154066.978528,
+    "ast_hash": "73f5d733f8eae432e3145345b33f9f7c",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/pages/blog/index.js": {
+    "mtime": 1796154066.9779773,
+    "ast_hash": "93908643a23e2f5da75119aea6365943",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/pages/catalogo/{ContentfulLibro.title}.js": {
+    "mtime": 1796154066.9783437,
+    "ast_hash": "e9e1ee80085e1d066c4cb0e442b6df8d",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/pages/catalogo/index.js": {
+    "mtime": 1796154066.978242,
+    "ast_hash": "e79508f029c8245a565bc9a52614f30c",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/pages/resultado/[encoded].js": {
+    "mtime": 1796154066.9786756,
+    "ast_hash": "413a48b0c2ea456e2b90f9904f729740",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/README.md": {
+    "mtime": 1796154066.9683473,
+    "ast_hash": "cc0adccfa77dee8a4c5b4ae941055d10",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/static/waternormals.jpeg": {
+    "mtime": 1796154066.9797015,
+    "ast_hash": "4418dde3f6abc21dc32506acf5f5b093",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/images/cart.svg": {
+    "mtime": 1796154066.9740837,
+    "ast_hash": "34ee5dc502cedefc98aa6e4cb02fd02d",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/images/gatsby-astronaut.png": {
+    "mtime": 1796154066.9748847,
+    "ast_hash": "6d91c86c0fde632ba4cd01062fd9ccfa",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/images/sea2.gif": {
+    "mtime": 1796154066.9772575,
+    "ast_hash": "fddea41de711fbfa2d25c7d896fa3e40",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/images/deriva-icon.png": {
+    "mtime": 1796154066.9742384,
+    "ast_hash": "bebca5563e57140ae8e7ea68986d3db1",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/images/gatsby-icon.png": {
+    "mtime": 1796154066.9751077,
+    "ast_hash": "4a9773549091c227cd2eb82ccd9c5e3a",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/images/logo.svg": {
+    "mtime": 1796154066.9759982,
+    "ast_hash": "c4d54e1f2e223566351648e6e8aa262c",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/images/icons/instagram.png": {
+    "mtime": 1796154066.9757497,
+    "ast_hash": "9ce11fbc93cf4b6879126f1da15c6d8e",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/images/icons/deriva-circle.svg": {
+    "mtime": 1796154066.9754608,
+    "ast_hash": "fc288408f50ab2c2c4eda3036d244c2d",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/images/icons/deriva-boat.png": {
+    "mtime": 1796154066.9753454,
+    "ast_hash": "364e1d9c044782fa4dd63b053f5d6516",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/images/icons/youtube.png": {
+    "mtime": 1796154066.9758742,
+    "ast_hash": "48fa030021b4343253bfb101370d6458",
+    "semantic_hash": ""
+  },
+  "/private/tmp/editorialderiva-review/src/images/icons/facebook.png": {
+    "mtime": 1796154066.975583,
+    "ast_hash": "74c9833b246b51185c1f8ab313e23431",
+    "semantic_hash": ""
+  }
+}

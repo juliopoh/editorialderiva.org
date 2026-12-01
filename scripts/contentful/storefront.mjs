@@ -1,0 +1,10 @@
+import {readFile,writeFile} from 'node:fs/promises';
+const data=JSON.parse(await readFile('migration-data/contentful.json','utf8'));
+const f=(e,n,d='')=>e.fields[n]?.['en-US']??d;
+const assets=new Map(data.assets.map(a=>[a.sys.id,f(a,'file').url]));
+const image=e=>assets.get(f(e,'image')?.sys?.id)||'';
+const array=x=>Array.isArray(x)?x:x?[x]:[];
+const books=data.entries.filter(e=>e.sys.contentType.sys.id==='book').map(e=>({id:e.sys.id,title:f(e,'title'),description:f(e,'description'),authors:array(f(e,'authors')),price:f(e,'price',0),categories:array(f(e,'categories')),collections:array(f(e,'collections')),isbn:String(f(e,'isbn')),pages:f(e,'pages',null),height:f(e,'height',null),width:f(e,'width',null),year:f(e,'year',null),image:image(e),updatedAt:e.sys.updatedAt})).sort((a,b)=>b.year-a.year||b.updatedAt.localeCompare(a.updatedAt));
+const posts=data.entries.filter(e=>e.sys.contentType.sys.id==='blogPost').map(e=>({id:e.sys.id,title:f(e,'title'),description:f(e,'description'),authors:array(f(e,'author')),date:f(e,'date'),body:f(e,'content'),image:image(e)}));
+await writeFile('storefront/src/data/content.json',JSON.stringify({books,posts},null,2));
+console.log(`Prepared storefront content: ${books.length} books, ${posts.length} posts.`);
