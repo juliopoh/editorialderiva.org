@@ -1,1 +1,1 @@
-{"name":"Editorial Deriva","colors":{"ink":"#142f3a","ocean":"#164e63","sea":"#dcebef","paper":"#ffffff","muted":"#52656c","line":"#cedbdd"},"typography":{"display":"Literata","body":"Manrope","base":"17px"},"spacing":[8,16,24,40,64,96],"breakpoints":[370,700,1000,1500]}
+{"schemaVersion":2,"name":"Editorial Deriva","colors":{"ink":"#111111","paper":"#ffffff","sea":"#f2f2f2","muted":"#999999","line":"#dddddd"},"typography":{"display":"Literata","body":"Manrope","base":"17px"},"spacing":[8,16,32,64],"breakpoints":[370,700,1000,1500]}
