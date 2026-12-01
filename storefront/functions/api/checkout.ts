@@ -12,10 +12,12 @@ const response = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 
 export const onRequestPost = async ({ request, env }: PagesContext) => {
-  let body: { items?: Item[] };
+  let body: { items?: Item[]; phone?: string };
   try { body = await request.json(); } catch { return response({ error: "Invalid JSON" }, 400); }
   if (!Array.isArray(body.items) || body.items.length === 0 || body.items.length > 50)
     return response({ error: "Cart is empty or too large" }, 400);
+  const phone = String(body.phone || '').trim();
+  if (!/^\+?[0-9 ()-]{8,20}$/.test(phone)) return response({ error: "Ingresa un teléfono válido" }, 400);
 
   const items = body.items.map((item) => ({ slug: String(item.slug), quantity: Number(item.quantity) }));
   if (items.some((item) => !/^[a-z0-9][a-z0-9-]{1,120}$/.test(item.slug) || !Number.isSafeInteger(item.quantity) || item.quantity < 1 || item.quantity > 99))
@@ -50,6 +52,7 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
     headers: { apikey: env.SUPABASE_SECRET_KEY, Authorization: `Bearer ${env.SUPABASE_SECRET_KEY}`, "content-type": "application/json", Prefer: "return=minimal" },
     body: JSON.stringify({
       id: reservationId,
+      phone,
       amount_clp: amount,
       webpay_token: paymentData.token,
       webpay_buy_order: `ED-${reservationId.replaceAll("-", "").slice(0, 20)}`,

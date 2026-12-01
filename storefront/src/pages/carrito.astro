@@ -3,11 +3,14 @@ import Layout from '../layouts/Layout.astro';
 import {books} from '../lib/content';
 const catalog=books.map(b=>({id:b.id,title:b.title,price:b.price,image:b.image,slug:b.slug}));
 ---
-<Layout title="Mi selección"><section class="wrap section"><div class="page-heading"><h1>Tu selección</h1><p>Reúne tus próximas lecturas y consulta su disponibilidad.</p></div><div id="selection" data-catalog={JSON.stringify(catalog)}></div><p role="status" id="cart-feedback"></p><noscript><p>Activa JavaScript para guardar una selección o <a href="mailto:contacto@editorialderiva.org">escríbenos para consultar por un libro</a>.</p></noscript></section>
+<Layout title="Mi selección"><section class="wrap section"><div class="page-heading"><h1>Tu selección</h1><p>Reúne tus próximas lecturas y consulta su disponibilidad.</p></div><div id="selection" data-catalog={JSON.stringify(catalog)}></div><label class="checkout-phone" for="checkout-phone">Teléfono para coordinar el envío<input id="checkout-phone" type="tel" placeholder="+56 9 1234 5678" autocomplete="tel"/></label><p role="status" id="cart-feedback"></p><noscript><p>Activa JavaScript para guardar una selección o <a href="mailto:contacto@editorialderiva.org">escríbenos para consultar por un libro</a>.</p></noscript></section>
 <script>
 import {readCart,saveCart} from '../lib/cart';
 const root=document.querySelector<HTMLElement>('#selection')!;
 const catalog: Array<{id:string;title:string;price:number;image:string;slug:string}>=JSON.parse(root.dataset.catalog!);
+const phoneInput=document.querySelector<HTMLInputElement>('#checkout-phone')!;
+const nativeFetch=window.fetch.bind(window);
+window.fetch=(input,init)=>{if(typeof input==='string'&&input==='/api/checkout'&&init?.body){const payload=JSON.parse(String(init.body));init={...init,body:JSON.stringify({...payload,phone:phoneInput.value})};}return nativeFetch(input,init);};
 const format=(n:number)=>new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(n);
 function element<K extends keyof HTMLElementTagNameMap>(tag:K,text?:string){const el=document.createElement(tag);if(text)el.textContent=text;return el}
 function render(){root.replaceChildren();const items=readCart().filter(i=>catalog.some(b=>b.id===i.id));
