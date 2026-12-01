@@ -7,3 +7,6 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 @media(max-width:370px){.hero-copy h1{font-size:clamp(2.7rem,12vw,3.6rem)}.site-header nav{gap:6px;flex-wrap:wrap}.cart-link{border-left:0;padding-left:0}.book-facts>div{grid-template-columns:95px 1fr}}
+
+/* Preserve the original identity while the new storefront evolves. */
+.brand img{width:190px;height:auto;display:block}
