@@ -23,7 +23,7 @@ const commit = async (request: Request, env: Env) => {
   const outcome = payment.response_code === 0 && payment.status === "AUTHORIZED" ? "paid" : "released";
   if (payment.session_id) await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/resolve_inventory`, { method: "POST", headers: { apikey: env.SUPABASE_SECRET_KEY, Authorization: `Bearer ${env.SUPABASE_SECRET_KEY}`, "content-type": "application/json" }, body: JSON.stringify({ p_id: payment.session_id, p_outcome: outcome }) });
   const success = payment.response_code === 0 && payment.status === "AUTHORIZED";
-  return new Response(`<!doctype html><html lang="es"><meta charset="utf-8"><title>${success ? "Pago confirmado" : "Pago no confirmado"}</title><body><main><h1>${success ? "Pago confirmado" : "Pago no confirmado"}</h1><p>${success ? "Gracias por tu compra. Te contactaremos para coordinar el envío." : "No pudimos confirmar el pago."}</p><a href="/">Volver a Editorial Deriva</a></main></body></html>`, { headers: { "content-type": "text/html; charset=utf-8" } });
+  return Response.redirect(`${new URL(request.url).origin}/pago-exitoso/?status=${success ? "success" : "failed"}`, 303);
 };
 
 export const onRequestPost = ({ request, env }: PagesContext) => commit(request, env);

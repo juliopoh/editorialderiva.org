@@ -1,0 +1,12 @@
+---
+import Layout from '../layouts/Layout.astro';
+const success = Astro.url.searchParams.get('status') !== 'failed';
+---
+<Layout title={success ? 'Pago confirmado' : 'Pago no confirmado'}>
+  <section class="wrap section payment-result">
+    <p class="eyebrow">Webpay</p>
+    <h1>{success ? 'Pago confirmado' : 'Pago no confirmado'}</h1>
+    <p>{success ? 'Gracias por tu compra. Te contactaremos para coordinar el envío.' : 'No pudimos confirmar el pago. Si el cobro aparece en tu banco, escríbenos para revisarlo.'}</p>
+    <a class="button" href="/">Volver a Editorial Deriva</a>
+  </section>
+</Layout>
