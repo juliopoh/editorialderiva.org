@@ -1,0 +1,6 @@
+name = "editorial-deriva"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "dist"
+
+[vars]
+SUPABASE_URL = "https://lfidminyiqtdeodhmfbu.supabase.co"

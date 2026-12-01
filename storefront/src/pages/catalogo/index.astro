@@ -1,0 +1,12 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import BookCard from '../../components/BookCard.astro';
+import {books,categories} from '../../lib/content';
+---
+<Layout title="Catálogo"><div class="wrap section"><div class="page-heading"><h1>Nuestros libros</h1><p>Poesía, narrativa y memoria. Encuentra tu próxima lectura.</p></div><form class="catalog-tools" role="search" onsubmit="return false"><div><label for="search">Buscar libro o autor</label><input type="search" id="search" placeholder="Título o nombre" autocomplete="off"/></div><div><label for="category">Categoría</label><select id="category"><option value="">Todas las categorías</option>{categories.map(c=><option value={c}>{c}</option>)}</select></div><p id="results" aria-live="polite">{books.length} libros</p></form><div class="book-grid catalog-grid">{books.map((book,i)=><BookCard book={book} eager={i<4}/>)}</div><div id="empty" class="empty-state" hidden><h2>No encontramos ese libro</h2><p>Prueba con otro título, autor o categoría.</p><button id="reset" class="button">Limpiar búsqueda</button></div></div>
+<script>
+const search=document.querySelector<HTMLInputElement>('#search')!;const category=document.querySelector<HTMLSelectElement>('#category')!;
+const normalize=(v:string)=>v.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+function filter(){let count=0;document.querySelectorAll<HTMLElement>('[data-book]').forEach(card=>{const match=normalize(card.dataset.title||'').includes(normalize(search.value))&&(!category.value||JSON.parse(card.dataset.categories||'[]').includes(category.value));card.hidden=!match;if(match)count++});document.querySelector('#results')!.textContent=`${count} ${count===1?'libro':'libros'}`;document.querySelector<HTMLElement>('#empty')!.hidden=count!==0;}
+search.addEventListener('input',filter);category.addEventListener('change',filter);document.querySelector('#reset')?.addEventListener('click',()=>{search.value='';category.value='';filter();search.focus()});
+</script></Layout>

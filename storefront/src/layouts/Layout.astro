@@ -1,0 +1,23 @@
+---
+import '../styles/global.css';
+import '@fontsource/literata/latin-400.css';
+import '@fontsource/literata/latin-500.css';
+import '@fontsource/literata/latin-600.css';
+import '@fontsource/manrope/latin-400.css';
+import '@fontsource/manrope/latin-600.css';
+interface Props { title?:string; description?:string; image?:string; }
+const {title='Poesía & memoria',description='Editorial independiente de Villa Alegre, región del Maule. Descubre nuestro catálogo de poesía, narrativa y memoria.',image='/deriva.svg'}=Astro.props;
+const canonical=new URL(Astro.url.pathname,Astro.site);
+const current=Astro.url.pathname;
+---
+<!doctype html><html lang="es-CL"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{title} | Editorial Deriva</title><meta name="description" content={description}/><link rel="canonical" href={canonical}/><link rel="icon" type="image/svg+xml" href="/deriva.svg"/><meta property="og:title" content={`${title} | Editorial Deriva`}/><meta property="og:description" content={description}/><meta property="og:type" content="website"/><meta property="og:url" content={canonical}/><meta property="og:image" content={new URL(image,Astro.site)}/><meta name="theme-color" content="#164e63"/></head>
+<body><a class="skip-link" href="#main">Saltar al contenido</a>
+<header class="site-header wrap"><a class="brand" href="/" aria-label="Editorial Deriva, inicio"><img src="/deriva.svg" width="43" height="43" alt=""/><span>editorial<br/><strong>deriva</strong></span></a><nav aria-label="Principal"><a href="/catalogo/" aria-current={current.startsWith('/catalogo')?'page':undefined}>Catálogo</a><a href="/blog/" aria-current={current.startsWith('/blog')?'page':undefined}>Lecturas</a><a href="/nosotros/" aria-current={current==='/nosotros/'?'page':undefined}>La editorial</a><a class="cart-link" href="/carrito/">Mi selección <span data-cart-count>0</span></a></nav></header>
+<main id="main"><slot/></main>
+<footer><div class="wrap footer-grid"><div><a class="footer-name" href="/">deriva</a><p>Poesía & memoria.<br/>Villa Alegre, región del Maule.</p></div><div><h2>Sigamos en contacto</h2><a href="mailto:contacto@editorialderiva.org">contacto@editorialderiva.org</a><a href="tel:+56962152893">+56 9 6215 2893</a></div><div><h2>Explora</h2><a href="/catalogo/">Nuestros libros</a><a href="/blog/">Lecturas</a><a href="/nosotros/">La editorial</a></div></div><div class="wrap footer-bottom">© {new Date().getFullYear()} Editorial Deriva</div></footer>
+<script>
+import {readCart} from '../lib/cart';
+function updateCount(){document.querySelectorAll('[data-cart-count]').forEach(el=>{el.textContent=String(readCart().reduce((n,i)=>n+i.quantity,0))})}
+updateCount(); window.addEventListener('cart:change',updateCount); window.addEventListener('storage',updateCount);
+</script>
+</body></html>
