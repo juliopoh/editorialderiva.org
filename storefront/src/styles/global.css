@@ -11,3 +11,4 @@
 /* Preserve the original identity while the new storefront evolves. */
 .brand img{width:190px;height:auto;display:block}
 :root{--ink:#111;--ocean:#111;--sea:#f2f2f2;--muted:#999;--line:#ddd}
+.hero{background:linear-gradient(115deg,#f2f2f2,#e8e8e8,#f5f5f5);background-size:220% 220%;animation:water-drift 18s ease-in-out infinite}.hero::after{content:"";position:absolute;inset:0;opacity:.28;pointer-events:none;background:repeating-radial-gradient(ellipse at 20% 30%,transparent 0 18px,rgba(17,17,17,.12) 19px 20px,transparent 21px 42px);background-size:520px 260px;animation:water-shift 14s linear infinite}@keyframes water-drift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}@keyframes water-shift{to{background-position:520px 0}}
