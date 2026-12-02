@@ -1,36 +1,38 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import '../../styles/admin.css';
 ---
-<Layout title="Administración"><section class="wrap section admin-page"><div class="page-heading"><p class="admin-kicker">Área privada</p><h1>Administración</h1><p>Gestiona el catálogo y los pedidos.</p></div><div class="admin-workspace"><section class="admin-editor"><div class="admin-editor-head"><h2>Editar libro</h2><button id="new-book" class="text-button">+ Nuevo libro</button></div><form id="book-form"><input type="hidden" name="id"><div class="admin-form-grid"><label>Título<input name="title" required></label><label>Slug<input name="slug" required></label><label>Autores<input name="authors"></label><label>Precio CLP<input name="price_clp" type="number" min="0" required></label><label class="admin-wide">Portada<input id="cover-file" type="file" accept="image/*"><small id="cover-status">JPG, PNG o WebP · máximo 10 MB</small><input name="cover_url" type="hidden"></label><div id="cover-preview" class="cover-preview admin-wide" hidden></div><div class="admin-wide"><label for="book-description">Descripción</label> <textarea id="book-description" name="description" rows="10" required></textarea></div><label>Stock inicial<input name="stock_on_hand" type="number" min="0" value="0"></label><label class="admin-check"><input name="published" type="checkbox"> Publicado</label></div><div class="admin-form-actions"><button class="button">Guardar cambios</button><span id="status" role="status"></span></div></form></section><aside class="admin-library"><div class="admin-library-head"><h2>Libros</h2><input id="book-search" placeholder="Buscar…" aria-label="Buscar libros"></div><div id="books" class="admin-list">Cargando…</div></aside></div><section class="admin-orders"><h2>Pedidos recientes</h2><div id="orders" class="admin-table">Cargando…</div></section></section></Layout>
-<script>
-const form=document.querySelector('#book-form') as HTMLFormElement;const status=document.querySelector('#status')!;let books:any[]=[];const coverFile=document.querySelector('#cover-file') as HTMLInputElement;const coverUrl=form.elements.namedItem('cover_url') as HTMLInputElement;const preview=document.querySelector('#cover-preview') as HTMLElement;const fill=(b:any)=>{for(const [k,v] of Object.entries({id:b.id,title:b.title,slug:b.slug,authors:(b.authors||[]).join(', '),price_clp:b.price_clp,stock_on_hand:b.available_quantity??0,description:b.description,cover_url:b.source_fields?.cover_url||'',published:b.published})) {const e=form.elements.namedItem(k) as HTMLInputElement|HTMLTextAreaElement;if(e.type==='checkbox')(e as HTMLInputElement).checked=!!v;else e.value=String(v??'')}document.dispatchEvent(new Event('admin:book-loaded'));preview.hidden=!coverUrl.value;if(coverUrl.value){preview.hidden=false;preview.innerHTML=`<img src="${coverUrl.value}" alt="">`}};const render=()=>{const q=(document.querySelector('#book-search') as HTMLInputElement).value.toLowerCase();document.querySelector('#books')!.innerHTML=books.filter(b=>b.title.toLowerCase().includes(q)).map(b=>`<button class="admin-book" data-id="${b.id}"><strong>${b.title}</strong><span>${b.published?'Publicado':'Borrador'} · $${b.price_clp.toLocaleString('es-CL')}</span></button>`).join('');document.querySelectorAll('.admin-book').forEach(x=>x.addEventListener('click',()=>fill(books.find(b=>b.id===x.getAttribute('data-id')))))};const load=async()=>{const [br,or]=await Promise.all([fetch('/api/admin/books'),fetch('/api/admin/orders')]);if(!br.ok||!or.ok)throw Error('No autorizado o datos no disponibles');books=await br.json();render();const orders=await or.json();document.querySelector('#orders')!.innerHTML='<table><thead><tr><th>Fecha</th><th>Cliente</th><th>Contacto</th><th>Estado</th><th>Total</th></tr></thead><tbody>'+orders.map((o:any)=>`<tr><td>${new Date(o.created_at).toLocaleDateString('es-CL')}</td><td>${o.name||'—'}</td><td>${o.email||'—'}<br>${o.phone||''}</td><td>${o.status}</td><td>$${o.amount_clp.toLocaleString('es-CL')}</td></tr>`).join('')+'</tbody></table>'};coverFile.addEventListener('change',async()=>{const d=new FormData();if(coverFile.files?.[0]){d.append('file',coverFile.files[0]);(document.querySelector('#cover-status')!).textContent='Subiendo…';const r=await fetch('/api/admin/upload',{method:'POST',body:d});if(r.ok){coverUrl.value=(await r.json()).url;preview.hidden=false;preview.innerHTML=`<img src="${coverUrl.value}" alt="">`;document.querySelector('#cover-status')!.textContent='Portada cargada'}}});document.querySelector('#book-search')!.addEventListener('input',render);document.querySelector('#new-book')!.addEventListener('click',()=>{form.reset();coverUrl.value='';preview.hidden=true});form.addEventListener('submit',async e=>{e.preventDefault();const d=new FormData(form);const id=d.get('id');const payload={id:id||undefined,title:d.get('title'),slug:d.get('slug'),authors:String(d.get('authors')||'').split(',').map(x=>x.trim()).filter(Boolean),price_clp:Number(d.get('price_clp')),cover_url:coverUrl.value,description:d.get('description'),stock_on_hand:Number(d.get('stock_on_hand')),published:d.get('published')==='on'};const r=await fetch('/api/admin/books',{method:id?'PATCH':'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});status.textContent=r.ok?'Guardado':'Error al guardar';if(r.ok)load()});load().catch(e=>{document.querySelector('#books')!.textContent=e.message});
-</script>
-<script>
-const titleInput=document.querySelector('input[name="title"]') as HTMLInputElement;const slugInput=document.querySelector('input[name="slug"]') as HTMLInputElement;let slugEdited=false;slugInput.addEventListener('input',()=>{slugEdited=true});titleInput.addEventListener('input',()=>{if(!slugEdited||!slugInput.value)slugInput.value=titleInput.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')});document.querySelector('#new-book')?.addEventListener('click',()=>{slugEdited=false});
-</script>
-<script>
-import Editor from '@toast-ui/editor';
-import '@toast-ui/editor/dist/toastui-editor.css';
-const textarea=document.querySelector('textarea[name="description"]') as HTMLTextAreaElement;
-if(textarea){
-  const mount=document.createElement('div');mount.id='markdown-editor';
-  textarea.parentElement?.insertBefore(mount,textarea);
-  textarea.hidden=true;textarea.required=false;
-  const editor=new Editor({el:mount,height:'360px',initialEditType:'markdown',previewStyle:'tab',initialValue:textarea.value,usageStatistics:false});
-  editor.on('change',()=>{textarea.value=editor.getMarkdown()});
-  document.addEventListener('admin:book-loaded',()=>editor.setMarkdown(textarea.value));
-  textarea.form?.addEventListener('submit',()=>{textarea.value=editor.getMarkdown()},true);
-  textarea.form?.addEventListener('reset',()=>{editor.setMarkdown('');});
-}
-</script>
-<style>
-  .admin-editor #book-form{display:block;width:100%;min-width:0}
-  .admin-editor .admin-form-grid{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}
-  .admin-form-grid > *{min-width:0}
-  .admin-form-grid input:not([type="checkbox"]),.admin-form-grid textarea{width:100%;min-width:0}
-  .admin-workspace{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
-  .admin-editor,.admin-library{min-width:0}
-  :global(#markdown-editor){width:100%;min-width:0;margin-top:7px}
-  @media(max-width:850px){.admin-workspace{grid-template-columns:1fr}.admin-library{position:static}}
-  @media(max-width:550px){.admin-editor .admin-form-grid{grid-template-columns:minmax(0,1fr)}}
-</style>
+<Layout title="Administración">
+<section class="wrap admin-console">
+<header class="console-heading"><div><h1>Administración</h1><p>Catálogo, notas y pedidos de Editorial Deriva.</p></div><a href="/">Ver sitio</a></header>
+<nav class="console-nav" aria-label="Administración"><button data-section="books" aria-current="page">Libros</button><button data-section="posts">Notas</button><button data-section="orders">Pedidos</button></nav>
+<p id="admin-message" role="status" aria-live="polite"></p>
+<section id="list-view">
+<div class="console-tools"><h2 id="list-title">Libros</h2><button id="create-content" class="button">Nuevo libro</button></div>
+<div class="console-filters"><label>Buscar<input id="content-search" type="search" placeholder="Título o autor"></label><label>Estado<select id="content-filter"><option value="">Todos</option><option value="published">Publicados</option><option value="draft">Borradores</option></select></label><button id="reload-content" type="button">Actualizar</button></div>
+<p id="result-count" class="console-count" role="status"></p>
+<div id="content-list" class="console-table" aria-live="polite">Cargando…</div>
+</section>
+<section id="edit-view" hidden>
+<button id="back-list" type="button">Volver a la lista</button>
+<h2 id="editor-title">Nuevo libro</h2>
+<form id="content-form">
+<div class="console-fields">
+<label>Título<input name="title" required maxlength="300"></label>
+<label>Dirección (slug)<input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" title="Usa letras minúsculas, números y guiones." aria-describedby="slug-help"><small id="slug-help">Se genera con el título. En contenido existente se conserva para no cambiar el enlace.</small></label>
+<label>Autores<input name="authors" placeholder="Separados por coma"></label>
+<label data-book>Precio CLP<input name="price_clp" type="number" min="0" step="1"></label>
+<label data-book id="initial-stock">Stock inicial<input name="stock_on_hand" type="number" min="0" step="1" value="0"></label>
+<p data-book id="stock-info" hidden></p>
+<label data-post hidden>Fecha de publicación<input name="published_at" type="date"></label>
+<label class="full" data-post hidden>Resumen<textarea name="summary" rows="3"></textarea></label>
+<div class="full cover-field"><label for="content-cover">Portada</label><input id="content-cover" type="file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG o WebP. Máximo 10 MB.</small><img id="content-preview" alt="Portada seleccionada" hidden></div>
+<div class="full"><p id="body-label" class="field-label">Descripción</p><div id="content-editor" role="group" aria-labelledby="body-label"></div></div>
+<div class="full publication-field"><label class="publish-control"><input name="published" type="checkbox"> Publicado en el sitio</label><small>Los cambios se verán cuando termine la publicación del sitio.</small></div>
+</div>
+<div class="console-actions"><button type="submit" class="button" id="save-content">Guardar cambios</button><button id="cancel-content" type="button">Cancelar</button><span id="save-message" role="status"></span></div>
+</form>
+</section>
+</section>
+</Layout>
+<script src="../../lib/admin.ts"></script>

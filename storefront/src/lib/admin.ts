@@ -1,0 +1,86 @@
+import Editor from '@toast-ui/editor';
+import '@toast-ui/editor/dist/toastui-editor.css';
+import '@toast-ui/editor/dist/i18n/es-es';
+const $ = <T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
+const form=$<HTMLFormElement>('content-form');
+const field=(name:string)=>form.elements.namedItem(name) as HTMLInputElement;
+let section='books', records:any[]=[], selected:any=null, dirty=false, busy=false, cover='', manualSlug=false, loadVersion=0;
+const editor=new Editor({el:$('content-editor'),height:'420px',initialEditType:'wysiwyg',previewStyle:'tab',usageStatistics:false,language:'es-ES',autofocus:false});
+editor.on('change',()=>{dirty=true});
+form.addEventListener('input',()=>{dirty=true});
+const escape=(s:unknown)=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
+const safeImage=(s:string)=>s && (s.startsWith('https://')||s.startsWith('/'))?s:'';
+const money=(n:number)=>new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(n);
+const leave=()=>!busy&&(!dirty||confirm('Tienes cambios sin guardar. ¿Quieres descartarlos?'));
+async function api(path:string,options?:RequestInit){const r=await fetch(path,options);const data=await r.json().catch(()=>({error:'Respuesta no válida. Vuelve a iniciar sesión.'}));if(!r.ok)throw Error(data.error||'No se pudo completar la operación. Inténtalo nuevamente.');return data}
+function render(){
+ const q=$<HTMLInputElement>('content-search').value.toLocaleLowerCase();
+ const filter=$<HTMLSelectElement>('content-filter').value;
+ const shown=records.filter(r=>[r.title,r.name,r.email,r.id,...(r.authors||[])].filter(Boolean).join(' ').toLocaleLowerCase().includes(q)&&(section==='orders'||!filter||r.published===(filter==='published')));
+ $('result-count').textContent=`${shown.length} de ${records.length} ${section==='books'?'libros':section==='posts'?'notas':'pedidos'}`;
+ if(!shown.length){$('content-list').innerHTML='<div class="console-empty"><h3>'+(q||filter?'No hay coincidencias':section==='orders'?'Aún no hay pedidos':section==='books'?'Tu catálogo empieza aquí':'Tu primera nota')+'</h3><p>'+(q||filter?'Prueba otro título, autor o estado.':section==='orders'?'Los pedidos aparecerán aquí cuando se inicie una compra.':section==='books'?'Selecciona Nuevo libro para añadir una publicación.':'Selecciona Nueva nota para empezar a escribir.')+'</p></div>';return}
+ if(section==='orders'){
+ $('content-list').innerHTML='<table><thead><tr><th>Pedido / cliente</th><th>Contacto y envío</th><th>Estado</th><th>Total</th></tr></thead><tbody>'+shown.map(r=>'<tr><td>'+escape(r.name||'Sin nombre')+'<br><small>'+escape(r.id)+'</small></td><td>'+escape(r.email)+'<br>'+escape(r.phone)+'<br>'+escape(r.address)+'</td><td>'+escape(({paid:'Pagado',pending:'Pendiente',released:'Cancelado',error:'Error'} as any)[r.status]||r.status)+'</td><td>'+money(r.amount_clp)+'</td></tr>').join('')+'</tbody></table>';return}
+ $('content-list').innerHTML='<table><thead><tr><th>Título</th><th>Estado</th><th>'+(section==='books'?'Disponibles / precio':'Fecha')+'</th><th>Acción</th></tr></thead><tbody>'+shown.map((r,i)=>'<tr><td>'+ (safeImage(r.source_fields?.cover_url||'')?'<img src="'+escape(r.source_fields.cover_url)+'" alt="">':'')+escape(r.title)+'<br><small>'+escape((r.authors||[]).join(', '))+'</small></td><td>'+(r.published?'Publicado':'Borrador')+'</td><td>'+(section==='books'?escape(r.available_quantity??'—')+' · '+money(r.price_clp):escape(new Date(r.published_at).toLocaleDateString('es-CL')))+'</td><td><button data-edit="'+i+'">Editar</button></td></tr>').join('')+'</tbody></table>';
+ $('content-list').querySelectorAll<HTMLButtonElement>('[data-edit]').forEach(b=>b.onclick=()=>open(shown[Number(b.dataset.edit)]));
+}
+async function load(){
+ const version=++loadVersion, requestedSection=section;
+ records=[];$('result-count').textContent='';$('content-list').setAttribute('aria-busy','true');
+ $('content-list').innerHTML='<div class="console-empty"><p>Cargando '+(section==='books'?'libros':section==='posts'?'notas':'pedidos')+'…</p></div>';
+ try{const result=await api('/api/admin/'+requestedSection);if(version!==loadVersion)return;records=result;render()}
+ catch(e){if(version!==loadVersion)return;$('content-list').innerHTML='<div class="console-empty"><h3>No pudimos cargar esta sección</h3><p>'+escape((e as Error).message)+'</p><button type="button" id="retry-content">Volver a intentar</button></div>';$('retry-content').onclick=load}
+ finally{if(version===loadVersion)$('content-list').removeAttribute('aria-busy')}
+}
+function open(record:any=null){
+ selected=record;form.reset();cover=record?.source_fields?.cover_url||'';manualSlug=!!record;
+ for(const name of ['title','slug','price_clp'])field(name).value=record?.[name]??'';
+ field('authors').value=(record?.authors||[]).join(', ');
+ field('published').checked=record?.published||false;
+ field('published_at').value=(record?.published_at||new Date().toISOString()).slice(0,10);
+ field('summary').value=record?.description||'';
+ field('stock_on_hand').value='0';
+ field('price_clp').required=section==='books';
+ field('published_at').required=section==='posts';
+ document.querySelectorAll<HTMLElement>('[data-book]').forEach(e=>e.hidden=section!=='books');
+ document.querySelectorAll<HTMLElement>('[data-post]').forEach(e=>e.hidden=section!=='posts');
+ $('initial-stock').hidden=section!=='books'||!!record;
+ $('stock-info').hidden=section!=='books'||!record;
+ $('stock-info').textContent=record?'Disponibles: '+record.available_quantity+' · Reservados: '+record.stock_reserved:'';
+ $('editor-title').textContent=section==='books'?(record?'Editar libro':'Nuevo libro'):(record?'Editar nota':'Nueva nota');
+ $('body-label').textContent=section==='books'?'Descripción':'Contenido de la nota';
+ editor.setMarkdown(record?.[section==='books'?'description':'body_markdown']||'');
+ const img=$<HTMLImageElement>('content-preview');img.hidden=!safeImage(cover);img.src=safeImage(cover);
+ $('list-view').hidden=true;$('edit-view').hidden=false;$('save-message').textContent='';dirty=false;field('title').focus();
+}
+function close(){if(!leave())return;dirty=false;$('edit-view').hidden=true;$('list-view').hidden=false;$('create-content').focus()}
+document.querySelectorAll<HTMLButtonElement>('[data-section]').forEach(b=>b.onclick=()=>{
+ if(!leave())return;dirty=false;section=b.dataset.section!;selected=null;$('edit-view').hidden=true;$('list-view').hidden=false;
+ document.querySelectorAll('[data-section]').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','page');
+ $('list-title').textContent=section==='books'?'Libros':section==='posts'?'Notas':'Pedidos';
+ $('create-content').hidden=section==='orders';$('create-content').textContent=section==='books'?'Nuevo libro':'Nueva nota';
+ $<HTMLInputElement>('content-search').value='';$<HTMLInputElement>('content-search').placeholder=section==='orders'?'Nombre, correo o número de pedido':'Título o autor';$<HTMLSelectElement>('content-filter').value='';$('content-filter').parentElement!.hidden=section==='orders';load();
+});
+$('create-content').onclick=()=>open();$('back-list').onclick=close;$('cancel-content').onclick=close;
+$('reload-content').onclick=()=>load();$('content-search').oninput=render;$('content-filter').onchange=render;
+field('slug').oninput=()=>{manualSlug=true};
+field('title').oninput=()=>{if(!selected&&!manualSlug)field('slug').value=field('title').value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')};
+$('content-cover').onchange=async()=>{
+ const file=$<HTMLInputElement>('content-cover').files?.[0];if(!file)return;
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10*1024*1024){$('save-message').textContent='Elige JPG, PNG o WebP de hasta 10 MB.';return}
+ busy=true;$<HTMLButtonElement>('save-content').disabled=true;$('save-message').textContent='Subiendo portada…';
+ try{const data=new FormData();data.append('file',file);cover=(await api('/api/admin/upload',{method:'POST',body:data})).url;const img=$<HTMLImageElement>('content-preview');img.src=cover;img.hidden=false;dirty=true;$('save-message').textContent='Portada lista. Guarda para aplicar el cambio.'}
+ catch(e){$('save-message').textContent=(e as Error).message}finally{busy=false;$<HTMLButtonElement>('save-content').disabled=false}
+};
+form.onsubmit=async e=>{
+ e.preventDefault();if(busy)return;
+ const body=editor.getMarkdown();if(!body.trim()){$('save-message').textContent='Escribe el contenido antes de guardar.';return}
+ const payload:any={id:selected?.id||selected?.contentful_id,title:field('title').value.trim(),slug:field('slug').value.trim(),authors:field('authors').value.split(',').map(x=>x.trim()).filter(Boolean),published:field('published').checked,cover_url:cover};
+ if(section==='books')Object.assign(payload,{price_clp:Number(field('price_clp').value),stock_on_hand:Number(field('stock_on_hand').value),description:body});
+ else Object.assign(payload,{description:field('summary').value,body_markdown:body,published_at:new Date(field('published_at').value+'T12:00:00Z').toISOString()});
+ busy=true;$<HTMLButtonElement>('save-content').disabled=true;$('save-message').textContent='Guardando…';
+ try{const result=await api('/api/admin/'+section,{method:selected?'PATCH':'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});dirty=false;$('edit-view').hidden=true;$('list-view').hidden=false;$('admin-message').textContent=result.rebuild===false?'Guardado. No se pudo iniciar la publicación; revisa el despliegue.':'Cambios guardados. El sitio se actualizará cuando termine la publicación.';await load()}
+ catch(e){$('save-message').textContent=(e as Error).message}finally{busy=false;$<HTMLButtonElement>('save-content').disabled=false}
+};
+window.addEventListener('beforeunload',e=>{if(dirty||busy){e.preventDefault();e.returnValue=''}});
+load();

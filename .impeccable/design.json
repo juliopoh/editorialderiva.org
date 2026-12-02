@@ -1,1 +1,203 @@
-{"schemaVersion":2,"name":"Editorial Deriva","colors":{"ink":"#111111","paper":"#ffffff","sea":"#f2f2f2","muted":"#999999","line":"#dddddd"},"typography":{"display":"Literata","body":"Manrope","base":"17px"},"spacing":[8,16,32,64],"breakpoints":[370,700,1000,1500]}
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T17:06:23.033Z",
+  "title": "Design System: Editorial Deriva",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "primary",
+        "displayName": "Ink",
+        "canonical": "#111111",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(49% 0 0)",
+          "oklch(61% 0 0)",
+          "oklch(72% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ],
+        "description": "Generated neutral ramp for preview exploration; not additional implementation tokens."
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(49% 0 0)",
+          "oklch(61% 0 0)",
+          "oklch(72% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ],
+        "description": "Generated neutral ramp for preview exploration; not additional implementation tokens."
+      },
+      "sea": {
+        "role": "neutral",
+        "displayName": "Sea gray",
+        "canonical": "#f2f2f2",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(49% 0 0)",
+          "oklch(61% 0 0)",
+          "oklch(72% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ],
+        "description": "Generated neutral ramp for preview exploration; not additional implementation tokens."
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted gray",
+        "canonical": "#999999",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(49% 0 0)",
+          "oklch(61% 0 0)",
+          "oklch(72% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ],
+        "description": "Generated neutral ramp for preview exploration; not additional implementation tokens."
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line gray",
+        "canonical": "#dddddd",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(49% 0 0)",
+          "oklch(61% 0 0)",
+          "oklch(72% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ],
+        "description": "Generated neutral ramp for preview exploration; not additional implementation tokens."
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Literata headings and editorial prose."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Manrope navigation, metadata, and controls."
+      }
+    },
+    "shadows": [
+      {
+        "name": "selection-toast",
+        "value": "0 10px 30px #1113",
+        "purpose": "Fixed selection notification only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "button-hover",
+        "value": "background .2s",
+        "purpose": "Primary action feedback."
+      },
+      {
+        "name": "cover-hover",
+        "value": "transform .3s",
+        "purpose": "Cover lifts 6px on hover."
+      },
+      {
+        "name": "toast",
+        "value": "220ms cubic-bezier(.23,1,.32,1)",
+        "purpose": "Opacity and transform; disable under reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "viewport-370",
+        "value": "370px"
+      },
+      {
+        "name": "viewport-650",
+        "value": "650px"
+      },
+      {
+        "name": "viewport-700",
+        "value": "700px"
+      },
+      {
+        "name": "viewport-1000",
+        "value": "1000px"
+      },
+      {
+        "name": "viewport-1500",
+        "value": "1500px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "description": "Primary save or commerce action.",
+      "html": "<button class=\"ds-primary\">Guardar cambios</button>",
+      "css": ".ds-primary{background:var(--ink,#111);color:#fff;border:1px solid var(--ink,#111);border-radius:3px;padding:12px 24px;min-height:48px;font:600 15px Manrope,sans-serif;transition:background .2s}.ds-primary:hover{background:#333}.ds-primary:disabled{opacity:.5}.ds-primary:focus-visible{outline:3px solid #b56612;outline-offset:5px}@media(prefers-reduced-motion:reduce){.ds-primary{transition:none}}",
+      "refersTo": "button-primary"
+    },
+    {
+      "name": "Book action",
+      "kind": "button",
+      "description": "Book-card action with pressed confirmation state.",
+      "html": "<button class=\"ds-add\">Añadir a mi selección</button>",
+      "css": ".ds-add{background:transparent;color:var(--ink,#111);border:1px solid var(--ink,#111);min-height:44px;padding:9px 12px;font:12px Manrope,sans-serif}.ds-add:hover,.ds-add[aria-pressed=true]{background:var(--ink,#111);color:#fff}.ds-add:focus-visible{outline:3px solid #b56612;outline-offset:5px}"
+    },
+    {
+      "name": "Admin field",
+      "kind": "input",
+      "description": "Labeled content editor field.",
+      "html": "<label class=\"ds-field\">Título<input type=\"text\" placeholder=\"Título del libro\"></label>",
+      "css": ".ds-field{display:flex;flex-direction:column;gap:8px;font:14px Manrope,sans-serif;color:#222}.ds-field input{min-height:44px;padding:10px 12px;border:1px solid #aaa;border-radius:3px;background:#fff;color:#222;font:inherit}.ds-field input:focus-visible{outline:3px solid #b56612;outline-offset:5px}"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "description": "Text navigation sits alongside the original full SVG mark.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#catalogo\" aria-current=\"page\">Catálogo</a><a href=\"#notas\">Notas</a><a href=\"#editorial\">La editorial</a><a href=\"#seleccion\">Mi selección</a></nav>",
+      "css": ".ds-nav{display:flex;flex-wrap:wrap;gap:32px;font:15px Manrope,sans-serif}.ds-nav a{min-height:44px;display:flex;align-items:center;color:var(--ink,#111);text-decoration:none}.ds-nav a[aria-current],.ds-nav a:hover{text-decoration:underline;text-underline-offset:5px}.ds-nav a:focus-visible{outline:3px solid #b56612;outline-offset:5px}"
+    },
+    {
+      "name": "Book metadata",
+      "kind": "card",
+      "description": "Unboxed book information; actual cover artwork comes from the catalog.",
+      "html": "<article class=\"ds-book\"><p>Autoría</p><h3><a href=\"#libro\">Título del libro</a></h3><span>$12.000</span></article>",
+      "css": ".ds-book{padding-top:20px;color:var(--ink,#111);font-family:Manrope,sans-serif}.ds-book p{font-size:14px;color:var(--muted,#999);margin:0 0 7px}.ds-book h3{font:400 21px/1.3 Literata,Georgia,serif;margin:0 0 12px}.ds-book a{color:inherit;text-decoration:none}.ds-book a:hover{text-decoration:underline}.ds-book a:focus-visible{outline:3px solid #b56612;outline-offset:5px}.ds-book span{font-size:15px;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Admin sections",
+      "kind": "nav",
+      "description": "List-first administration; open editors when creating or editing.",
+      "html": "<nav class=\"ds-tabs\"><button aria-current=\"page\">Libros</button><button>Notas</button><button>Pedidos</button></nav>",
+      "css": ".ds-tabs{display:flex;gap:24px;border-bottom:1px solid #ddd;margin:24px 0}.ds-tabs button{background:#fff;color:#222;border:0;border-bottom:3px solid transparent;padding:10px 16px;min-height:44px;font:14px Manrope,sans-serif}.ds-tabs button[aria-current]{border-bottom-color:#111;font-weight:700}.ds-tabs button:hover{background:#f2f2f2}.ds-tabs button:focus-visible{outline:3px solid #b56612;outline-offset:5px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "",
+    "overview": "Editorial Deriva is a quiet, literary storefront: a daylight reading room for independent books from Villa Alegre. The original black-and-white identity remains primary, with a light-gray field for the hero and restrained borders for structure.",
+    "keyCharacteristics": [],
+    "rules": [],
+    "dos": [
+      "Do keep the logo, black-and-white identity, Spanish labels, and real book imagery prominent.",
+      "Do keep motion restrained and optional under reduced-motion preferences."
+    ],
+    "donts": [
+      "Don't introduce promotional claims, saturated decorative color, or generic commerce-card styling."
+    ]
+  }
+}
