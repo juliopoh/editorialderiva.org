@@ -71,7 +71,7 @@ Controls use restrained 3px corners. Images preserve their source proportions. B
 ### Buttons
 
 - Primary actions use black ink with white text and compact editorial padding.
-- Card actions say “Añadir al carrito” and provide immediate “Añadido al carrito” feedback.
+- Card actions say “Añadir a mi selección” and provide immediate “Añadido a mi selección” feedback.
 - Focus states remain visibly outlined for keyboard users.
 
 ### Navigation
