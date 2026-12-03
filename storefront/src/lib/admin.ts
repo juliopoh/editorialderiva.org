@@ -7,7 +7,7 @@ const field=(name:string)=>form.elements.namedItem(name) as HTMLInputElement;
 let section='books', records:any[]=[], selected:any=null, dirty=false, busy=false, cover='', manualSlug=false, loadVersion=0;
 const catalogImages=import.meta.glob('../data/content.json',{eager:true,import:'default'}) as Record<string,any>;
 const legacyBooks:any[]=(Object.values(catalogImages)[0]?.books||[]);
-const legacyCovers=new Map(legacyBooks.flatMap((book:any)=>[[`id:${book.id}`,book.image],[`title:${book.title}`,book.image],[`slug:${book.slug}`,book.image]].filter(([key])=>!String(key).endsWith(':undefined')));
+const legacyCovers=new Map<string,string>(legacyBooks.flatMap((book:any)=>[[`id:${book.id}`,book.image],[`title:${book.title}`,book.image],[`slug:${book.slug}`,book.image]].filter(([key])=>!String(key).endsWith(':undefined')) as [string,string][]));
 const editor=new Editor({el:$('content-editor'),height:'420px',initialEditType:'wysiwyg',previewStyle:'tab',usageStatistics:false,language:'es-ES',autofocus:false});
 editor.on('change',()=>{dirty=true});
 form.addEventListener('input',()=>{dirty=true});
@@ -79,7 +79,7 @@ $('content-cover').onchange=async()=>{
 form.onsubmit=async e=>{
  e.preventDefault();if(busy)return;
  const body=editor.getMarkdown();if(!body.trim()){$('save-message').textContent='Escribe el contenido antes de guardar.';return}
- const payload:any={id:selected?.id||selected?.contentful_id,title:field('title').value.trim(),slug:field('slug').value.trim(),authors:field('authors').value.split(',').map(x=>x.trim()).filter(Boolean),published:field('published').checked,cover_url:cover};
+ const payload:any={id:selected?.id||selected?.contentful_id,title:field('title').value.trim(),slug:field('slug').value.trim(),authors:field('authors').value.split(',').map(x=>x.trim()).filter(Boolean),published:field('published').checked,cover_url:cover||coverOf(selected)};
  if(section==='books')Object.assign(payload,{price_clp:Number(field('price_clp').value),stock_on_hand:Number(field('stock_on_hand').value),description:body});
  else Object.assign(payload,{description:field('summary').value,body_markdown:body,published_at:new Date(field('published_at').value+'T12:00:00Z').toISOString()});
  busy=true;$<HTMLButtonElement>('save-content').disabled=true;$('save-message').textContent='Guardando…';
