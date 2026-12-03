@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "astro dev --host 127.0.0.1",
     "build": "node scripts/sync-catalog.mjs && astro build",
+    "backfill:covers": "node scripts/backfill-book-covers.mjs",
     "preview": "astro preview --host 127.0.0.1",
     "check": "astro check",
     "test": "node scripts/verify-build.mjs"

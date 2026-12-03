@@ -5,9 +5,6 @@ const $ = <T extends HTMLElement=HTMLElement>(id:string)=>document.getElementByI
 const form=$<HTMLFormElement>('content-form');
 const field=(name:string)=>form.elements.namedItem(name) as HTMLInputElement;
 let section='books', records:any[]=[], selected:any=null, dirty=false, busy=false, cover='', manualSlug=false, loadVersion=0;
-const catalogImages=import.meta.glob('../data/content.json',{eager:true,import:'default'}) as Record<string,any>;
-const legacyBooks:any[]=(Object.values(catalogImages)[0]?.books||[]);
-const legacyCovers=new Map<string,string>(legacyBooks.flatMap((book:any)=>[[`id:${book.id}`,book.image],[`title:${book.title}`,book.image],[`slug:${book.slug}`,book.image]].filter(([key])=>!String(key).endsWith(':undefined')) as [string,string][]));
 const editor=new Editor({el:$('content-editor'),height:'420px',initialEditType:'wysiwyg',previewStyle:'tab',usageStatistics:false,language:'es-ES',autofocus:false});
 editor.on('change',()=>{dirty=true});
 form.addEventListener('input',()=>{dirty=true});
@@ -25,7 +22,7 @@ function render(){
  if(!shown.length){$('content-list').innerHTML='<div class="console-empty"><h3>'+(q||filter?'No hay coincidencias':section==='orders'?'Aún no hay pedidos':section==='books'?'Tu catálogo empieza aquí':'Tu primera nota')+'</h3><p>'+(q||filter?'Prueba otro título, autor o estado.':section==='orders'?'Los pedidos aparecerán aquí cuando se inicie una compra.':section==='books'?'Selecciona Nuevo libro para añadir una publicación.':'Selecciona Nueva nota para empezar a escribir.')+'</p></div>';return}
  if(section==='orders'){
  $('content-list').innerHTML=shown.map(r=>'<article class="order-card"><header><div><h3>'+escape(r.name||'Sin nombre')+'</h3><small>'+escape(r.id)+'</small></div><span class="order-status order-status-'+escape(r.status)+'">'+escape(({paid:'Pagado',pending:'Pendiente',released:'Cancelado',error:'Error'} as any)[r.status]||r.status)+'</span></header><section><h4>Compra</h4><ul class="order-items">'+(r.items||[]).map((item:any)=>'<li><span>'+escape(item.title)+'</span><small>'+escape(item.quantity)+' × '+money(item.unit_price_clp)+'</small></li>').join('')+'</ul></section><section><h4>Contacto y envío</h4><p>'+escape(r.email||'Sin correo')+'<br>'+escape(r.phone||'Sin teléfono')+'<br>'+escape(r.address||'Sin dirección')+'</p></section><footer><time>'+escape(new Date(r.created_at).toLocaleDateString('es-CL'))+'</time><strong>'+money(r.amount_clp)+'</strong></footer></article>').join('');return}
- $('content-list').innerHTML='<table><thead><tr><th>Título</th><th>Estado</th><th>'+(section==='books'?'Disponibles / precio':'Fecha')+'</th><th>Acción</th></tr></thead><tbody>'+shown.map((r,i)=>{const image=safeImage(coverOf(r)||legacyCovers.get(`id:${r.id}`)||legacyCovers.get(`title:${r.title}`)||legacyCovers.get(`slug:${r.slug}`)||'');return '<tr><td>'+(image?'<img class="admin-cover-thumb" src="'+escape(image)+'" alt="Portada de '+escape(r.title)+'" loading="lazy">':'<span class="admin-cover-placeholder" aria-hidden="true">Sin portada</span>')+escape(r.title)+'<br><small>'+escape((r.authors||[]).join(', '))+'</small></td><td>'+(r.published?'Publicado':'Borrador')+'</td><td>'+(section==='books'?escape(r.available_quantity??'—')+' · '+money(r.price_clp):escape(new Date(r.published_at).toLocaleDateString('es-CL')))+'</td><td><button data-edit="'+i+'">Editar</button></td></tr>'}).join('')+'</tbody></table>';
+ $('content-list').innerHTML='<table><thead><tr><th>Título</th><th>Estado</th><th>'+(section==='books'?'Disponibles / precio':'Fecha')+'</th><th>Acción</th></tr></thead><tbody>'+shown.map((r,i)=>{const image=safeImage(coverOf(r));return '<tr><td>'+(image?'<img class="admin-cover-thumb" src="'+escape(image)+'" alt="Portada de '+escape(r.title)+'" loading="lazy">':'<span class="admin-cover-placeholder" aria-hidden="true">Sin portada</span>')+escape(r.title)+'<br><small>'+escape((r.authors||[]).join(', '))+'</small></td><td>'+(r.published?'Publicado':'Borrador')+'</td><td>'+(section==='books'?escape(r.available_quantity??'—')+' · '+money(r.price_clp):escape(new Date(r.published_at).toLocaleDateString('es-CL')))+'</td><td><button data-edit="'+i+'">Editar</button></td></tr>'}).join('')+'</tbody></table>';
  $('content-list').querySelectorAll<HTMLButtonElement>('[data-edit]').forEach(b=>b.onclick=()=>open(shown[Number(b.dataset.edit)]));
 }
 async function load(){
@@ -37,7 +34,7 @@ async function load(){
  finally{if(version===loadVersion)$('content-list').removeAttribute('aria-busy')}
 }
 function open(record:any=null){
- selected=record;form.reset();cover=coverOf(record)||legacyCovers.get(`id:${record?.contentful_id||record?.id}`)||legacyCovers.get(`title:${record?.title}`)||legacyCovers.get(`slug:${record?.slug}`)||'';manualSlug=!!record;
+ selected=record;form.reset();cover=coverOf(record);manualSlug=!!record;
  for(const name of ['title','slug','price_clp'])field(name).value=record?.[name]??'';
  field('authors').value=(record?.authors||[]).join(', ');
  field('published').checked=record?.published||false;
