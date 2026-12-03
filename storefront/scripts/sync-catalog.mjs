@@ -16,8 +16,7 @@ const books=remote.map(b=>({
 const postsResponse=await fetch(`${url}/rest/v1/rpc/admin_list_posts`,{method:'POST',headers:{apikey:key,Authorization:`Bearer ${key}`,'content-type':'application/json'},body:'{}'});
 if(!postsResponse.ok)throw new Error('Posts sync failed. Apply the admin posts migration before deploying.');
 const posts=(await postsResponse.json()).filter(p=>p.published).map(p=>{
- const old=current.posts.find(x=>x.id===p.contentful_id||x.title===p.title);
- return {id:p.contentful_id,slug:p.slug,title:p.title,authors:p.authors,date:p.published_at,description:p.description,body:p.body_markdown,image:p.source_fields?.cover_url||old?.image||'/logo.svg'};
+ return {id:p.contentful_id,slug:p.slug,title:p.title,authors:p.authors,date:p.published_at,description:p.description,body:p.body_markdown,image:p.source_fields?.cover_url||'/logo.svg'};
 });
 await fs.writeFile(file,JSON.stringify({...current,books,posts},null,2)+'\n');
 console.log(`Catalog synced: ${books.length} books`);
