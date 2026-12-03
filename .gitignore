@@ -74,3 +74,4 @@ yarn-error.log
 migration-data/
 storefront/dist/
 storefront/.astro/
+storefront/src/data/generated-content.json

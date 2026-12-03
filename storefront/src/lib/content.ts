@@ -1,4 +1,4 @@
-import source from '../data/content.json';
+import source from '../data/generated-content.json';
 import media from '../data/media.json';
 import slugify from 'slugify';
 import { marked } from 'marked';
