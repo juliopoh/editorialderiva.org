@@ -1,64 +1,33 @@
 # Editorial Deriva
 
-Editorial Deriva is a Chilean independent publishing project and online book catalogue.
+An online catalogue and shop for an independent Chilean publisher.
 
-The repository is being migrated from the legacy Gatsby + Contentful + Vercel stack to a smaller monorepo:
+## Architecture
 
-- `storefront/` — Astro static site, local catalogue data, cart UI, and Cloudflare Pages Functions.
-- `supabase/` — PostgreSQL migrations and inventory tests for the hosted Supabase project.
-- `scripts/` — Contentful export, media processing, and migration helpers.
-- `docs/` — migration and inventory notes.
+- `storefront/` — Astro static site and Cloudflare Pages Functions for admin, checkout, inventory availability, and Webpay.
+- `supabase/` — database migrations and inventory validation scripts.
+- `docs/` — current operating notes.
 
-## Current deployment
-
-- Site: [editorial-deriva.pages.dev](https://editorial-deriva.pages.dev)
-- Cloudflare Pages project: `editorial-deriva`
-- Supabase project: `lfidminyiqtdeodhmfbu`
-- Production domain: `editorialderiva.org` (DNS cutover pending)
-
-Cloudflare Pages serves the storefront and owns runtime checkout functions. Supabase stores the catalogue and enforces stock reservations. Supabase is not used as the application runtime.
+Supabase is the source of truth for books, posts, stock, orders, covers, and post media. The Astro build fetches published content and emits static pages. Cloudflare Pages serves those pages and runs the API functions. Contentful and the old Gatsby/Vercel app are not part of the active project.
 
 ## Local development
 
-```bash
+Create repository-root `.env.local` with `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, then:
+
+```sh
 cd storefront
-npm install
+npm ci
 npm run dev
 ```
 
-Build and verify the static site:
+`npm run check` and `npm run build` sync the current catalogue from Supabase first. Never commit `.env.local` or service keys.
 
-```bash
-npm run check
-npm run build
-npm test
-```
+## Database
 
-The root project also contains the Supabase CLI as a development dependency for migration work. Never commit `.env.local` or service-role/secret keys.
+Migration files are in `supabase/migrations/`. The Supabase CLI is installed with the storefront tools; invoke it from the repository root as `./storefront/node_modules/.bin/supabase`. Stock changes must go through the inventory RPCs so reservations and movement history stay consistent.
 
-## Supabase
+## Cloudflare Pages
 
-Apply migrations in numeric order:
+The `editorial-deriva` Pages project builds from `storefront/` with `npm run build` and output directory `dist`. Pushes to `main` trigger deployment. Configure `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `WEBPAY_COMMERCE_CODE`, and `WEBPAY_API_KEY` in Cloudflare; admin post publishing also uses `CATALOG_DEPLOY_HOOK_URL`. Cloudflare Access protects `/admin/`.
 
-```text
-supabase/migrations/202612010001_inventory.sql
-supabase/migrations/202612010002_catalog.sql
-supabase/migrations/202612010003_public_catalog.sql
-```
-
-The public catalogue is exposed through read-only views. Inventory changes must go through the inventory RPCs, especially `adjust_inventory`, `reserve_inventory`, and `resolve_inventory`.
-
-## Cloudflare deployment
-
-From `storefront/`, after logging in with Wrangler:
-
-```bash
-npm run build
-npx wrangler pages deploy dist --project-name editorial-deriva
-```
-
-The Pages secret `SUPABASE_SECRET_KEY` is required by `functions/api/checkout.ts`. Webpay integration is the next production step; payment credentials should be stored as Cloudflare secrets, never in source control.
-
-## Migration status
-
-The legacy Gatsby and Contentful files remain in this branch until the custom domain and payment flow are verified. After cutover, they can be removed in a separate cleanup pull request.
+The public Pages URL is `https://editorial-deriva.pages.dev`. The custom domain remains disconnected until launch.

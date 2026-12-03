@@ -13,6 +13,6 @@ for(const match of html.matchAll(/(?:href|src)="([^"]+)"/g)){
  const pathname=decodeURIComponent(new URL(value,'https://editorialderiva.org').pathname);
  let target=path.join(root,pathname);try{if((await stat(target)).isDirectory())target=path.join(target,'index.html');await stat(target)}catch{throw new Error(`Broken local link ${value} in ${file}`)}links++;
 }}
-const routes=JSON.parse(await readFile('src/data/legacy-routes.json','utf8'));
-for(const route of routes)await stat(path.join(root,route.path,'index.html'));
-console.log(`PASS: ${files.length} HTML pages, ${links} local links/assets, ${routes.length} preserved legacy paths; no remote Contentful media.`);
+const routes=JSON.parse(await readFile('src/data/route-compatibility.json','utf8'));
+for(const route of routes)await stat(path.join(root,route.replace(/^\//,''),'index.html'));
+console.log(`PASS: ${files.length} HTML pages, ${links} local links/assets, ${routes.length} preserved public paths; no remote Contentful media.`);

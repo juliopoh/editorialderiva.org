@@ -1,13 +1,9 @@
 import source from '../data/generated-content.json';
-import downloads from '../data/local-downloads.json';
 import slugify from 'slugify';
 import { marked } from 'marked';
 import sanitizeHtml from 'sanitize-html';
-const localDownloads = new Map(downloads.map(file => [file.source, file.path]));
-function localDownload(url: string) { return localDownloads.get(url.startsWith('//') ? `https:${url}` : url) || url; }
 export function markdown(value: string) {
-  const localized = value.replace(/(?:https?:)?\/\/downloads\.ctfassets\.net\/[^\s)"<>]+/g, localDownload);
-  return sanitizeHtml(marked.parse(localized, {async:false}) as string, {
+  return sanitizeHtml(marked.parse(value, {async:false}) as string, {
     allowedTags: sanitizeHtml.defaults.allowedTags.concat(['img']),
     allowedAttributes: {...sanitizeHtml.defaults.allowedAttributes, img:['src','alt','width','height','loading'], a:['href','title','rel']},
     allowedSchemes:['http','https','mailto'],
