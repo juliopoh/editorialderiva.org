@@ -10,6 +10,7 @@ editor.on('change',()=>{dirty=true});
 form.addEventListener('input',()=>{dirty=true});
 const escape=(s:unknown)=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 const safeImage=(s:string)=>s && (s.startsWith('https://')||s.startsWith('/'))?s:'';
+const coverOf=(record:any)=>record?.cover_url||record?.source_fields?.cover_url||'';
 const money=(n:number)=>new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(n);
 const leave=()=>!busy&&(!dirty||confirm('Tienes cambios sin guardar. ¿Quieres descartarlos?'));
 async function api(path:string,options?:RequestInit){const r=await fetch(path,options);const data=await r.json().catch(()=>({error:'Respuesta no válida. Vuelve a iniciar sesión.'}));if(!r.ok)throw Error(data.error||'No se pudo completar la operación. Inténtalo nuevamente.');return data}
@@ -21,7 +22,7 @@ function render(){
  if(!shown.length){$('content-list').innerHTML='<div class="console-empty"><h3>'+(q||filter?'No hay coincidencias':section==='orders'?'Aún no hay pedidos':section==='books'?'Tu catálogo empieza aquí':'Tu primera nota')+'</h3><p>'+(q||filter?'Prueba otro título, autor o estado.':section==='orders'?'Los pedidos aparecerán aquí cuando se inicie una compra.':section==='books'?'Selecciona Nuevo libro para añadir una publicación.':'Selecciona Nueva nota para empezar a escribir.')+'</p></div>';return}
  if(section==='orders'){
  $('content-list').innerHTML='<table><thead><tr><th>Pedido / cliente</th><th>Contacto y envío</th><th>Estado</th><th>Total</th></tr></thead><tbody>'+shown.map(r=>'<tr><td>'+escape(r.name||'Sin nombre')+'<br><small>'+escape(r.id)+'</small></td><td>'+escape(r.email)+'<br>'+escape(r.phone)+'<br>'+escape(r.address)+'</td><td>'+escape(({paid:'Pagado',pending:'Pendiente',released:'Cancelado',error:'Error'} as any)[r.status]||r.status)+'</td><td>'+money(r.amount_clp)+'</td></tr>').join('')+'</tbody></table>';return}
- $('content-list').innerHTML='<table><thead><tr><th>Título</th><th>Estado</th><th>'+(section==='books'?'Disponibles / precio':'Fecha')+'</th><th>Acción</th></tr></thead><tbody>'+shown.map((r,i)=>'<tr><td>'+ (safeImage(r.source_fields?.cover_url||'')?'<img src="'+escape(r.source_fields.cover_url)+'" alt="">':'')+escape(r.title)+'<br><small>'+escape((r.authors||[]).join(', '))+'</small></td><td>'+(r.published?'Publicado':'Borrador')+'</td><td>'+(section==='books'?escape(r.available_quantity??'—')+' · '+money(r.price_clp):escape(new Date(r.published_at).toLocaleDateString('es-CL')))+'</td><td><button data-edit="'+i+'">Editar</button></td></tr>').join('')+'</tbody></table>';
+ $('content-list').innerHTML='<table><thead><tr><th>Título</th><th>Estado</th><th>'+(section==='books'?'Disponibles / precio':'Fecha')+'</th><th>Acción</th></tr></thead><tbody>'+shown.map((r,i)=>'<tr><td>'+ (safeImage(coverOf(r))?'<img src="'+escape(coverOf(r))+'" alt="">':'')+escape(r.title)+'<br><small>'+escape((r.authors||[]).join(', '))+'</small></td><td>'+(r.published?'Publicado':'Borrador')+'</td><td>'+(section==='books'?escape(r.available_quantity??'—')+' · '+money(r.price_clp):escape(new Date(r.published_at).toLocaleDateString('es-CL')))+'</td><td><button data-edit="'+i+'">Editar</button></td></tr>').join('')+'</tbody></table>';
  $('content-list').querySelectorAll<HTMLButtonElement>('[data-edit]').forEach(b=>b.onclick=()=>open(shown[Number(b.dataset.edit)]));
 }
 async function load(){
@@ -33,7 +34,7 @@ async function load(){
  finally{if(version===loadVersion)$('content-list').removeAttribute('aria-busy')}
 }
 function open(record:any=null){
- selected=record;form.reset();cover=record?.source_fields?.cover_url||'';manualSlug=!!record;
+ selected=record;form.reset();cover=coverOf(record);manualSlug=!!record;
  for(const name of ['title','slug','price_clp'])field(name).value=record?.[name]??'';
  field('authors').value=(record?.authors||[]).join(', ');
  field('published').checked=record?.published||false;
