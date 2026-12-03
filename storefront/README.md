@@ -22,7 +22,7 @@ node scripts/contentful/media.mjs
 node scripts/contentful/optimize-media.mjs
 ```
 
-Media provenance, original hashes and optimized paths are in `src/data/media.json`. 54 files were downloaded: 52 asset records plus two additional embedded URLs. Original files are preserved; WebP display copies total approximately 3 MB. Article Markdown is sanitized rather than executed as MDX. The display merges the duplicate `Poesia`/`Poesía` category labels; source data is preserved.
+Inline article images are stored in Supabase's public `media` bucket. The only retained local media file is a 16 MB linked PDF; the bucket currently rejects uploads above 10 MB. Article Markdown is sanitized rather than executed as MDX. The display merges the duplicate `Poesia`/`Poesía` category labels; source data is preserved.
 
 The selection cart persists locally. Stock availability and catalog records come from Supabase; Cloudflare Pages Functions handle checkout and Webpay callbacks. Product inquiries open WhatsApp.
 
