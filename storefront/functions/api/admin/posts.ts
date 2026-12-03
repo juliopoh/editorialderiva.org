@@ -3,7 +3,9 @@ const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,
 const headers=(e:Env)=>({apikey:e.SUPABASE_SECRET_KEY,Authorization:`Bearer ${e.SUPABASE_SECRET_KEY}`,'content-type':'application/json'});
 export const onRequestGet=async({env}:{env:Env})=>{
  const r=await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/admin_list_posts`,{method:'POST',headers:headers(env),body:'{}'});
- return r.ok?json(await r.json()):json({error:'No se pudieron cargar las notas. Verifica la migración de notas.'},503);
+ if(!r.ok)return json({error:'No se pudieron cargar las notas. Verifica la migración de notas.'},503);
+ const posts=await r.json() as Array<Record<string,unknown>>;
+ return json(posts.map(({contentful_id,...post})=>({...post,id:contentful_id})));
 };
 async function save({request,env}:{request:Request;env:Env}){
  const b=await request.json().catch(()=>null) as any;

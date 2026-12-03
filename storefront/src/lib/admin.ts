@@ -76,7 +76,7 @@ $('content-cover').onchange=async()=>{
 form.onsubmit=async e=>{
  e.preventDefault();if(busy)return;
  const body=editor.getMarkdown();if(!body.trim()){$('save-message').textContent='Escribe el contenido antes de guardar.';return}
- const payload:any={id:selected?.id||selected?.contentful_id,title:field('title').value.trim(),slug:field('slug').value.trim(),authors:field('authors').value.split(',').map(x=>x.trim()).filter(Boolean),published:field('published').checked,cover_url:cover||coverOf(selected)};
+ const payload:any={id:selected?.id,title:field('title').value.trim(),slug:field('slug').value.trim(),authors:field('authors').value.split(',').map(x=>x.trim()).filter(Boolean),published:field('published').checked,cover_url:cover||coverOf(selected)};
  if(section==='books')Object.assign(payload,{price_clp:Number(field('price_clp').value),stock_on_hand:Number(field('stock_on_hand').value),description:body});
  else Object.assign(payload,{description:field('summary').value,body_markdown:body,published_at:new Date(field('published_at').value+'T12:00:00Z').toISOString()});
  busy=true;$<HTMLButtonElement>('save-content').disabled=true;$('save-message').textContent='Guardando…';
