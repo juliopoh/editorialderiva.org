@@ -8,9 +8,12 @@ interface Env {
 
 type Order = {
   id: string;
+  status: string;
   amount_clp: number;
   webpay_token: string | null;
   webpay_buy_order: string | null;
+  webpay_status: string | null;
+  webpay_response_code: number | null;
 };
 type Payment = {
   session_id?: string;
@@ -46,17 +49,49 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   const ordersUrl = new URL(`${env.SUPABASE_URL}/rest/v1/orders`);
   ordersUrl.search = new URLSearchParams({
     id: `in.(${ids.join(",")})`,
-    status: "eq.pending",
-    select: "id,amount_clp,webpay_token,webpay_buy_order",
+    select: "id,status,amount_clp,webpay_token,webpay_buy_order,webpay_status,webpay_response_code",
   }).toString();
   const ordersResponse = await fetch(ordersUrl, { headers });
   if (!ordersResponse.ok) return json({ error: "Could not load pending orders" }, 503);
   const orders = await ordersResponse.json() as Order[];
 
+  const ordersById = new Map(orders.map((order) => [order.id, order]));
   let paid = 0;
   let released = 0;
-  let deferred = ids.length - orders.length;
-  for (const order of orders) {
+  let repaired = 0;
+  let deferred = 0;
+  for (const id of ids) {
+    const order = ordersById.get(id);
+    if (!order) {
+      try {
+        await resolveOrphanReservation(env, id);
+        released += 1;
+      } catch (error) {
+        console.error("Orphan reservation cleanup deferred", id, error instanceof Error ? error.message : "Unknown error");
+        deferred += 1;
+      }
+      continue;
+    }
+
+    if (order.status === "paid" || order.status === "released") {
+      try {
+        await resolveOrder(env, order.id, order.status, {
+          status: order.webpay_status ?? undefined,
+          response_code: order.webpay_response_code ?? undefined,
+        });
+        repaired += 1;
+      } catch (error) {
+        console.error("Resolved order inventory repair deferred", order.id, error instanceof Error ? error.message : "Unknown error");
+        deferred += 1;
+      }
+      continue;
+    }
+
+    if (order.status !== "pending") {
+      deferred += 1;
+      continue;
+    }
+
     if (!order.webpay_token || !order.webpay_buy_order) {
       deferred += 1;
       continue;
@@ -101,7 +136,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     }
   }
 
-  return json({ checked: orders.length, paid, released, deferred });
+  return json({ checked: ids.length, paid, released, repaired, deferred });
 };
 
 async function resolveOrder(env: Env, id: string, outcome: "paid" | "released", payment: Payment) {
@@ -111,4 +146,13 @@ async function resolveOrder(env: Env, id: string, outcome: "paid" | "released", 
     body: JSON.stringify({ p_id: id, p_outcome: outcome, p_webpay_status: payment.status ?? null, p_webpay_response_code: payment.response_code ?? null }),
   });
   if (!response.ok) throw new Error(`Order resolution returned ${response.status}`);
+}
+
+async function resolveOrphanReservation(env: Env, id: string) {
+  const response = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/resolve_orphan_reservation`, {
+    method: "POST",
+    headers: { apikey: env.SUPABASE_SECRET_KEY, Authorization: `Bearer ${env.SUPABASE_SECRET_KEY}`, "content-type": "application/json" },
+    body: JSON.stringify({ p_id: id }),
+  });
+  if (!response.ok) throw new Error(`Orphan reservation resolution returned ${response.status}`);
 }
