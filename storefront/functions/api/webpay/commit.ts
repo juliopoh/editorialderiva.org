@@ -88,7 +88,7 @@ async function finishOrder(request: Request, env: Env, id: string, payment: Paym
   });
   if (!update.ok) return new Response("Could not update the order", { status: 503 });
   const result = new URL("/pago-exitoso/", request.url);
-  if (outcome === "released") result.searchParams.set("status", "failed");
+  result.searchParams.set("order", id);
   return Response.redirect(result, 303);
 }
 

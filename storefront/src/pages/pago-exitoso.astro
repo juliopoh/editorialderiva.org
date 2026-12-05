@@ -1,22 +1,65 @@
 ---
 import Layout from '../layouts/Layout.astro';
 ---
-<Layout title="Pago confirmado">
+<Layout title="Estado de tu pago">
   <section class="wrap section payment-result">
-    <script is:inline>
-      const failed = new URLSearchParams(window.location.search).get('status') === 'failed';
-      document.documentElement.dataset.paymentStatus = failed ? 'failed' : 'success';
-      document.title = `${failed ? 'Pago no confirmado' : 'Pago confirmado'} | Editorial Deriva`;
-    </script>
-    <h1 data-payment-success>Pago confirmado</h1>
-    <p data-payment-success>Gracias por tu compra. Te contactaremos para coordinar el envío.</p>
-    <h1 data-payment-failed>Pago no confirmado</h1>
-    <p data-payment-failed>No pudimos confirmar el pago. Si el cobro aparece en tu banco, escríbenos para revisarlo.</p>
+    <h1 data-payment-heading>Verificando tu pago</h1>
+    <p data-payment-message>Estamos consultando el estado de tu pedido. Esto puede tardar unos segundos.</p>
+    <button class="button" type="button" data-payment-retry hidden>Volver a consultar</button>
     <a class="button" href="/">Volver a Editorial Deriva</a>
   </section>
 </Layout>
-<style>
-  [data-payment-failed] { display: none; }
-  :global(html[data-payment-status='failed']) [data-payment-success] { display: none; }
-  :global(html[data-payment-status='failed']) [data-payment-failed] { display: block; }
-</style>
+<script is:inline>
+  const heading = document.querySelector('[data-payment-heading]');
+  const message = document.querySelector('[data-payment-message]');
+  const retryButton = document.querySelector('[data-payment-retry]');
+  const orderId = new URLSearchParams(window.location.search).get('order');
+  const sleep = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
+
+  function show(title, copy, canRetry = false) {
+    heading.textContent = title;
+    message.textContent = copy;
+    document.title = `${title} | Editorial Deriva`;
+    retryButton.hidden = !canRetry;
+  }
+
+  async function checkOrder() {
+    if (!orderId) {
+      show('No encontramos tu pedido', 'No pudimos identificar el pedido asociado al pago. Si acabas de volver de Webpay, escríbenos para revisarlo.');
+      return;
+    }
+
+    retryButton.hidden = true;
+    show('Verificando tu pago', 'Estamos consultando el estado de tu pedido. Esto puede tardar unos segundos.');
+
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      try {
+        const response = await fetch(`/api/order-status?order=${encodeURIComponent(orderId)}`, { cache: 'no-store' });
+        if (response.status === 404) {
+          show('No encontramos tu pedido', 'No pudimos encontrar el pedido asociado al pago. Si necesitas ayuda, escríbenos.');
+          return;
+        }
+        if (!response.ok) throw new Error('Order status unavailable');
+
+        const { status } = await response.json();
+        if (status === 'paid') {
+          show('Pago confirmado', 'Gracias por tu compra. Te contactaremos para coordinar el envío.');
+          return;
+        }
+        if (status === 'released') {
+          show('Pago no confirmado', 'El pago no se completó. Si aparece un cobro en tu banco, escríbenos para revisarlo.');
+          return;
+        }
+      } catch {
+        // Retry briefly in case the payment callback is still saving its result.
+      }
+
+      if (attempt < 4) await sleep(1500);
+    }
+
+    show('Pago en revisión', 'Aún no podemos confirmar el resultado. Vuelve a consultar en unos segundos; no vuelvas a pagar mientras tanto.', true);
+  }
+
+  retryButton.addEventListener('click', checkOrder);
+  checkOrder();
+</script>
