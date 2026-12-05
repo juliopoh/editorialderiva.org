@@ -78,15 +78,11 @@ async function getOrder(env: Env, id: string): Promise<Order | null> {
 
 async function finishOrder(request: Request, env: Env, id: string, payment: Payment, outcome: "paid" | "released") {
   const headers = { apikey: env.SUPABASE_SECRET_KEY, Authorization: `Bearer ${env.SUPABASE_SECRET_KEY}`, "content-type": "application/json" };
-  const inventory = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/resolve_inventory`, {
-    method: "POST", headers, body: JSON.stringify({ p_id: id, p_outcome: outcome }),
+  const resolution = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/resolve_order`, {
+    method: "POST", headers,
+    body: JSON.stringify({ p_id: id, p_outcome: outcome, p_webpay_status: payment.status ?? null, p_webpay_response_code: payment.response_code ?? null }),
   });
-  if (!inventory.ok) return new Response("Could not update reserved inventory", { status: 503 });
-  const update = await fetch(`${env.SUPABASE_URL}/rest/v1/orders?id=eq.${encodeURIComponent(id)}`, {
-    method: "PATCH", headers: { ...headers, Prefer: "return=minimal" },
-    body: JSON.stringify({ status: outcome, webpay_buy_order: payment.buy_order ?? null, webpay_response_code: payment.response_code ?? null, webpay_status: payment.status ?? null, updated_at: new Date().toISOString() }),
-  });
-  if (!update.ok) return new Response("Could not update the order", { status: 503 });
+  if (!resolution.ok) return new Response("Could not resolve the order", { status: 503 });
   const result = new URL("/pago-exitoso/", request.url);
   result.searchParams.set("order", id);
   return Response.redirect(result, 303);

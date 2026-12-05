@@ -6,4 +6,6 @@ Use `adjust_inventory(book_uuid, signed_delta, reason)` for receipts and correct
 
 The RPCs and table policies are defined in `supabase/migrations/`. Admin inventory/order endpoints are in `storefront/functions/api/admin/`; they require Cloudflare Access and use the server-only Supabase secret. Never expose that secret to browser code.
 
+Overdue reservations are reconciled by a separate Cloudflare Worker in `storefront/reconcile-worker/`, scheduled every 30 minutes. Its Pages Function checks the stored Webpay token and verifies the session, buy order, and saved order total before committing an authorized payment or releasing a confirmed non-payment. Unknown states and provider errors remain pending for a later retry. The endpoint requires the same `RECONCILE_SECRET` in the Pages project and the scheduled Worker. Inventory and order state resolve together through `public.resolve_order`.
+
 The SQL inventory check is `supabase/tests/inventory.sql`. Run it only against a disposable database, not the live project.

@@ -8,6 +8,7 @@
     "build": "node scripts/sync-catalog.mjs && astro build",
     "check": "node scripts/sync-catalog.mjs && astro check",
     "preview": "astro preview --host 127.0.0.1",
+    "deploy:reconciler": "wrangler deploy --config reconcile-worker/wrangler.jsonc",
     "test": "node scripts/verify-build.mjs"
   },
   "dependencies": {
