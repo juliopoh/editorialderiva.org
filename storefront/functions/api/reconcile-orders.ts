@@ -43,7 +43,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   });
   if (!reservationsResponse.ok) return json({ error: "Could not load due reservations" }, 503);
   const reservations = await reservationsResponse.json() as Array<{ id: string }>;
-  if (!reservations.length) return json({ checked: 0, paid: 0, released: 0, deferred: 0 });
+  if (!reservations.length) return json({ checked: 0, paid: 0, released: 0, repaired: 0, deferred: 0 });
 
   const ids = reservations.map(({ id }) => id);
   const ordersUrl = new URL(`${env.SUPABASE_URL}/rest/v1/orders`);
