@@ -1,11 +1,22 @@
 ---
 import Layout from '../layouts/Layout.astro';
-const success = Astro.url.searchParams.get('status') !== 'failed';
 ---
-<Layout title={success ? 'Pago confirmado' : 'Pago no confirmado'}>
+<Layout title="Pago confirmado">
   <section class="wrap section payment-result">
-    <h1>{success ? 'Pago confirmado' : 'Pago no confirmado'}</h1>
-    <p>{success ? 'Gracias por tu compra. Te contactaremos para coordinar el envío.' : 'No pudimos confirmar el pago. Si el cobro aparece en tu banco, escríbenos para revisarlo.'}</p>
+    <script is:inline>
+      const failed = new URLSearchParams(window.location.search).get('status') === 'failed';
+      document.documentElement.dataset.paymentStatus = failed ? 'failed' : 'success';
+      document.title = `${failed ? 'Pago no confirmado' : 'Pago confirmado'} | Editorial Deriva`;
+    </script>
+    <h1 data-payment-success>Pago confirmado</h1>
+    <p data-payment-success>Gracias por tu compra. Te contactaremos para coordinar el envío.</p>
+    <h1 data-payment-failed>Pago no confirmado</h1>
+    <p data-payment-failed>No pudimos confirmar el pago. Si el cobro aparece en tu banco, escríbenos para revisarlo.</p>
     <a class="button" href="/">Volver a Editorial Deriva</a>
   </section>
 </Layout>
+<style>
+  [data-payment-failed] { display: none; }
+  :global(html[data-payment-status='failed']) [data-payment-success] { display: none; }
+  :global(html[data-payment-status='failed']) [data-payment-failed] { display: block; }
+</style>
