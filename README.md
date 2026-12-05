@@ -28,6 +28,6 @@ Migration files are in `supabase/migrations/`. The Supabase CLI is installed wit
 
 ## Cloudflare Pages
 
-The `editorial-deriva` Pages project builds from `storefront/` with `npm run build` and output directory `dist`. Pushes to `main` trigger deployment. Configure `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `WEBPAY_COMMERCE_CODE`, and `WEBPAY_API_KEY` in Cloudflare; admin post publishing also uses `CATALOG_DEPLOY_HOOK_URL`. Cloudflare Access protects `/admin/`.
+The `editorial-deriva` Pages project builds from `storefront/` with `npm run build` and output directory `dist`. Pushes to `main` trigger deployment. Configure `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `WEBPAY_COMMERCE_CODE`, and `WEBPAY_API_KEY` in Cloudflare; the admin's explicit batch-publish action uses `CATALOG_DEPLOY_HOOK_URL`. Saving books or notes updates Supabase without starting a build; select **Publicar cambios** when the saved edits are ready to go live. Apply `202612050004_batched_catalog_publishing.sql` before deploying this feature. Cloudflare Access protects `/admin/`.
 
 The public Pages URL is `https://editorial-deriva.pages.dev`. The custom domain remains disconnected until launch.

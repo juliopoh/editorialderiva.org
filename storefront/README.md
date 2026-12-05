@@ -17,6 +17,8 @@ The repository-root `.env.local` must contain `SUPABASE_URL` and `SUPABASE_SERVI
 
 Supabase stores the catalog, inventory, orders, covers, post images, and downloadable files. The public `media` bucket serves published media; the admin uploader stores new book covers and post images there. Article Markdown is sanitized before rendering.
 
+Book and note saves stay in Supabase until an admin selects **Publicar cambios**. A shared database revision counter lets all admins see pending edits; one Cloudflare build syncs the combined catalog. Apply the batch-publishing migration in `../supabase/migrations/202612050004_batched_catalog_publishing.sql` before deploying the admin changes.
+
 ## Commands
 
 ```sh

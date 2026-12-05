@@ -1,19 +1,26 @@
 import Editor from '@toast-ui/editor';
 import '@toast-ui/editor/dist/toastui-editor.css';
 import '@toast-ui/editor/dist/i18n/es-es';
-const $ = <T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
+const $ = <T=HTMLElement>(id:string)=>document.getElementById(id) as unknown as T;
 const form=$<HTMLFormElement>('content-form');
 const field=(name:string)=>form.elements.namedItem(name) as HTMLInputElement;
-let section='books', records:any[]=[], selected:any=null, dirty=false, busy=false, cover='', manualSlug=false, loadVersion=0;
+let section='books', records:any[]=[], selected:any=null, dirty=false, busy=false, publishing=false, pendingChanges=0, cover='', manualSlug=false, loadVersion=0;
 const editor=new Editor({el:$('content-editor'),height:'420px',initialEditType:'wysiwyg',previewStyle:'tab',usageStatistics:false,language:'es-ES',autofocus:false});
-editor.on('change',()=>{dirty=true});
-form.addEventListener('input',()=>{dirty=true});
+editor.on('change',()=>{dirty=true;updatePublishButton()});
+form.addEventListener('input',()=>{dirty=true;updatePublishButton()});
 const escape=(s:unknown)=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 const safeImage=(s:string)=>s && (s.startsWith('https://')||s.startsWith('/'))?s:'';
 const coverOf=(record:any)=>record?.cover_url||record?.source_fields?.cover_url||'';
 const money=(n:number)=>new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(n);
 const leave=()=>!busy&&(!dirty||confirm('Tienes cambios sin guardar. ¿Quieres descartarlos?'));
-async function api(path:string,options?:RequestInit){const r=await fetch(path,options);const data=await r.json().catch(()=>({error:'Respuesta no válida. Vuelve a iniciar sesión.'}));if(!r.ok)throw Error(data.error||'No se pudo completar la operación. Inténtalo nuevamente.');return data}
+async function api(path:string,options?:RequestInit):Promise<any>{const r=await fetch(path,options);const data:any=await r.json().catch(()=>({error:'Respuesta no válida. Vuelve a iniciar sesión.'}));if(!r.ok)throw Error(data.error||'No se pudo completar la operación. Inténtalo nuevamente.');return data}
+let publishInProgress=false;
+function updatePublishButton(){const button=$<HTMLButtonElement>('publish-content');button.disabled=pendingChanges===0||dirty||busy||publishing||publishInProgress}
+async function refreshPublishState(){
+ try{const state=await api('/api/admin/publish');pendingChanges=Number(state.pending)||0;publishInProgress=!!state.publishing;$('publish-state').removeAttribute('data-error');$('publish-state').textContent=publishInProgress?'Ya hay una solicitud de publicación en curso.':pendingChanges?'Hay cambios guardados pendientes de publicar.':'No hay cambios pendientes de publicación.'}
+ catch(e){pendingChanges=0;publishInProgress=false;$('publish-state').textContent=(e as Error).message;$('publish-state').setAttribute('data-error','true')}
+ updatePublishButton()
+}
 function render(){
  const q=$<HTMLInputElement>('content-search').value.toLocaleLowerCase();
  const filter=$<HTMLSelectElement>('content-filter').value;
@@ -71,8 +78,15 @@ $('content-cover').onchange=async()=>{
  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10*1024*1024){$('save-message').textContent='Elige JPG, PNG o WebP de hasta 10 MB.';return}
  busy=true;$<HTMLButtonElement>('save-content').disabled=true;$('save-message').textContent='Subiendo portada…';
  try{const data=new FormData();data.append('file',file);cover=(await api('/api/admin/upload',{method:'POST',body:data})).url;const img=$<HTMLImageElement>('content-preview');img.src=cover;img.hidden=false;dirty=true;$('save-message').textContent='Portada lista. Guarda para aplicar el cambio.'}
- catch(e){$('save-message').textContent=(e as Error).message}finally{busy=false;$<HTMLButtonElement>('save-content').disabled=false}
+ catch(e){$('save-message').textContent=(e as Error).message}finally{busy=false;$<HTMLButtonElement>('save-content').disabled=false;updatePublishButton()}
 };
+$('publish-content').addEventListener('click',async()=>{
+ if(publishing||dirty||busy||pendingChanges===0)return;
+ publishing=true;updatePublishButton();$('publish-state').textContent='Solicitando publicación a Cloudflare…';
+ try{const result=await api('/api/admin/publish',{method:'POST'});await refreshPublishState();$('admin-message').textContent=result.unchanged?'No había cambios pendientes.':result.publishing?'Ya hay una publicación en curso.':'Publicación solicitada a Cloudflare. Los cambios se verán cuando termine el build.'}
+ catch(e){$('publish-state').textContent=(e as Error).message;$('admin-message').textContent='No se pudo iniciar la publicación. Los cambios siguen guardados.'}
+ finally{publishing=false;updatePublishButton()}
+});
 form.onsubmit=async e=>{
  e.preventDefault();if(busy)return;
  const body=editor.getMarkdown();if(!body.trim()){$('save-message').textContent='Escribe el contenido antes de guardar.';return}
@@ -80,8 +94,9 @@ form.onsubmit=async e=>{
  if(section==='books')Object.assign(payload,{price_clp:Number(field('price_clp').value),stock_on_hand:Number(field('stock_on_hand').value),description:body});
  else Object.assign(payload,{description:field('summary').value,body_markdown:body,published_at:new Date(field('published_at').value+'T12:00:00Z').toISOString()});
  busy=true;$<HTMLButtonElement>('save-content').disabled=true;$('save-message').textContent='Guardando…';
- try{const result=await api('/api/admin/'+section,{method:selected?'PATCH':'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});dirty=false;$('edit-view').hidden=true;$('list-view').hidden=false;$('admin-message').textContent=result.rebuild===false?'Guardado. No se pudo iniciar la publicación; revisa el despliegue.':'Cambios guardados. El sitio se actualizará cuando termine la publicación.';await load()}
- catch(e){$('save-message').textContent=(e as Error).message}finally{busy=false;$<HTMLButtonElement>('save-content').disabled=false}
+ try{await api('/api/admin/'+section,{method:selected?'PATCH':'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});dirty=false;$('edit-view').hidden=true;$('list-view').hidden=false;$('admin-message').textContent='Cambios guardados. Publícalos cuando estén listos.';await Promise.all([load(),refreshPublishState()])}
+ catch(e){$('save-message').textContent=(e as Error).message}finally{busy=false;$<HTMLButtonElement>('save-content').disabled=false;updatePublishButton()}
 };
 window.addEventListener('beforeunload',e=>{if(dirty||busy){e.preventDefault();e.returnValue=''}});
 load();
+refreshPublishState();window.setInterval(()=>{if(document.visibilityState==='visible')refreshPublishState()},30000);
