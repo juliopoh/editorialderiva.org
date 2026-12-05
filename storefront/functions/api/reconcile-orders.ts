@@ -33,15 +33,11 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
 
   const headers = { apikey: env.SUPABASE_SECRET_KEY, Authorization: `Bearer ${env.SUPABASE_SECRET_KEY}` };
   const now = new Date().toISOString();
-  const reservationsUrl = new URL(`${env.SUPABASE_URL}/rest/v1/reservations`);
-  reservationsUrl.search = new URLSearchParams({
-    status: "eq.pending",
-    reconcile_after: `lte.${now}`,
-    select: "id",
-    order: "reconcile_after.asc",
-    limit: "50",
-  }).toString();
-  const reservationsResponse = await fetch(reservationsUrl, { headers: { ...headers, "Accept-Profile": "inventory" } });
+  const reservationsResponse = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/list_due_reservations`, {
+    method: "POST",
+    headers: { ...headers, "content-type": "application/json" },
+    body: JSON.stringify({ p_now: now, p_limit: 50 }),
+  });
   if (!reservationsResponse.ok) return json({ error: "Could not load due reservations" }, 503);
   const reservations = await reservationsResponse.json() as Array<{ id: string }>;
   if (!reservations.length) return json({ checked: 0, paid: 0, released: 0, deferred: 0 });
