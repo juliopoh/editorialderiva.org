@@ -25,6 +25,8 @@ import '../../styles/admin.css';
 <label>Dirección (slug)<input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" title="Usa letras minúsculas, números y guiones." aria-describedby="slug-help"><small id="slug-help">Se genera con el título. En contenido existente se conserva para no cambiar el enlace.</small></label>
 <label>Autores<input name="authors" placeholder="Separados por coma"></label>
 <label data-book>Precio CLP<input name="price_clp" type="number" min="0" step="1"></label>
+<label data-book>Fecha de publicación<input name="book_published_at" type="date" min="1400-01-01" max="2100-12-31" required></label>
+<small data-book class="full publication-date-help">En libros con solo el año registrado, la fecha inicial es el 1 de enero. Ajusta el día si conoces la fecha exacta.</small>
 <label data-book id="initial-stock">Stock inicial<input name="stock_on_hand" type="number" min="0" step="1" value="0"></label>
 <p data-book id="stock-info" hidden></p>
 <label data-post hidden>Fecha de publicación<input name="published_at" type="date"></label>

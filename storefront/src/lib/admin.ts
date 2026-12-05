@@ -58,6 +58,7 @@ async function load(){
 function open(record:any=null){
  selected=record;form.reset();cover=coverOf(record);manualSlug=!!record;
  for(const name of ['title','slug','price_clp'])field(name).value=record?.[name]??'';
+ field('book_published_at').value=record?.published_at?.slice(0,10)||new Intl.DateTimeFormat('fr-CA',{timeZone:'America/Santiago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  field('authors').value=(record?.authors||[]).join(', ');
  field('published').checked=record?.published||false;
  field('published_at').value=(record?.published_at||new Date().toISOString()).slice(0,10);
@@ -113,7 +114,7 @@ form.onsubmit=async e=>{
  e.preventDefault();if(busy)return;
  const body=editor.getMarkdown();if(!body.trim()){$('save-message').textContent='Escribe el contenido antes de guardar.';return}
  const payload:any={id:selected?.id,title:field('title').value.trim(),slug:field('slug').value.trim(),authors:field('authors').value.split(',').map(x=>x.trim()).filter(Boolean),published:field('published').checked,cover_url:cover||coverOf(selected)};
- if(section==='books')Object.assign(payload,{price_clp:Number(field('price_clp').value),stock_on_hand:Number(field('stock_on_hand').value),description:body});
+ if(section==='books')Object.assign(payload,{price_clp:Number(field('price_clp').value),published_at:field('book_published_at').value,stock_on_hand:Number(field('stock_on_hand').value),description:body});
  else Object.assign(payload,{description:field('summary').value,body_markdown:body,published_at:new Date(field('published_at').value+'T12:00:00Z').toISOString()});
  busy=true;$<HTMLButtonElement>('save-content').disabled=true;$('save-message').textContent='Guardando…';
  try{await api('/api/admin/'+section,{method:selected?'PATCH':'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});dirty=false;$('edit-view').hidden=true;$('list-view').hidden=false;$('admin-message').textContent='Guardado en Supabase. El sitio público no cambia hasta publicar el lote.';await Promise.all([load(),refreshPublishState()])}

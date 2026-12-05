@@ -22,3 +22,16 @@
 .admin-editor{border:1px solid var(--line);padding:24px;margin-bottom:56px}.admin-editor h2{font-size:28px;margin-bottom:22px}.admin-editor form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.admin-editor label{display:flex;flex-direction:column;gap:7px;font-size:14px}.admin-editor input,.admin-editor textarea{border:1px solid var(--line);padding:9px 11px;min-height:44px;background:#fff}.admin-editor .admin-wide{grid-column:1/-1}.admin-check{flex-direction:row!important;align-items:center;gap:10px!important}.admin-check input{min-height:auto}.admin-form-actions{grid-column:1/-1;display:flex;align-items:center;gap:18px}.admin-save{padding:8px 12px;font-size:12px;min-height:36px}.admin-stock{width:90px;min-height:36px;border:1px solid var(--line);padding:5px}.admin-form-actions span{font-size:14px;color:var(--muted)}
 :root{--ink:#111;--ocean:#111;--sea:#f2f2f2;--muted:#999;--line:#ddd}
 .hero{background:#f2f2f2}
+.hero-books{gap:clamp(8px,2vw,24px);align-items:center;padding-block:30px 64px}
+.hero-book{width:27%;transform:none;filter:none;text-decoration:none}
+.hero-book img{max-height:360px;object-fit:contain;filter:drop-shadow(5px 12px 9px #142f3a24);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.hero-book:hover img{transform:translateY(-7px)}
+.hero-book-0{width:40%;z-index:2}
+.hero-book-1{width:28%;transform:translateY(24px)}
+.hero-book-2{width:25%;transform:translateY(48px)}
+.hero-book-title{display:flex;flex-direction:column;gap:6px;margin-top:18px;color:#111;text-align:center}
+.hero-book-title small{font:600 11px/1.4 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#555}
+.hero-book-title strong{font:400 16px/1.35 Literata,Georgia,serif}
+.hero-bottom{align-items:center}
+.hero-bottom .text-link{font-size:13px}
+@media(max-width:700px){.hero-books{max-width:500px;padding:28px 0 62px;gap:10px}.hero-book{width:25%}.hero-book-0{width:42%}.hero-book-1{transform:translateY(17px)}.hero-book-2{transform:translateY(32px)}.hero-book-title{margin-top:12px}.hero-book-title strong{font-size:14px}}

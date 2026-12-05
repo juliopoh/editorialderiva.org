@@ -14,7 +14,7 @@ if(!response.ok) throw new Error(`Catalog sync failed: ${response.status}`);
 const remote=(await response.json()).filter(b=>b.published);
 const books=remote.map(b=>({
  id:b.id,slug:b.slug,title:b.title,description:b.description,authors:b.authors||[],
- price:b.price_clp,year:b.publication_year??null,pages:b.pages??null,height:b.height_cm??null,
+ price:b.price_clp,publishedAt:b.published_at??null,year:b.published_at?.slice(0,4)??null,pages:b.pages??null,height:b.height_cm??null,
  width:b.width_cm??null,isbn:b.isbn??null,categories:b.categories||[],
  collections:b.collections||[],image:b.source_fields?.cover_url||'/logo.svg',
 }));
