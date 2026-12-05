@@ -23,5 +23,8 @@ if(!postsResponse.ok)throw new Error('Posts sync failed. Apply the admin posts m
 const posts=(await postsResponse.json()).filter(p=>p.published).map(p=>{
  return {id:p.contentful_id,slug:p.slug,title:p.title,authors:p.authors,date:p.published_at,description:p.description,body:p.body_markdown,image:p.source_fields?.cover_url||'/logo.svg'};
 });
-await fs.writeFile(file,JSON.stringify({books,posts},null,2)+'\n');
+const publishStateResponse=await fetch(`${url}/rest/v1/rpc/admin_publish_state`,{method:'POST',headers:{apikey:key,Authorization:`Bearer ${key}`,'content-type':'application/json'},body:'{}'});
+if(!publishStateResponse.ok) throw new Error('Publish status sync failed. Apply the batch publishing migration before deploying.');
+const publishState=(await publishStateResponse.json())[0];
+await fs.writeFile(file,JSON.stringify({books,posts,publishRevision:Number(publishState?.revision)||0},null,2)+'\n');
 console.log(`Catalog synced from Supabase: ${books.length} books, ${posts.length} posts`);

@@ -4,7 +4,7 @@ import '@toast-ui/editor/dist/i18n/es-es';
 const $ = <T=HTMLElement>(id:string)=>document.getElementById(id) as unknown as T;
 const form=$<HTMLFormElement>('content-form');
 const field=(name:string)=>form.elements.namedItem(name) as HTMLInputElement;
-let section='books', records:any[]=[], selected:any=null, dirty=false, busy=false, publishing=false, pendingChanges=0, cover='', manualSlug=false, loadVersion=0;
+let section='books', records:any[]=[], selected:any=null, dirty=false, busy=false, publishing=false, pendingChanges=0, retryAvailable=false, canPublish=true, cover='', manualSlug=false, loadVersion=0;
 const editor=new Editor({el:$('content-editor'),height:'420px',initialEditType:'wysiwyg',previewStyle:'tab',usageStatistics:false,language:'es-ES',autofocus:false});
 editor.on('change',()=>{dirty=true;updatePublishButton()});
 form.addEventListener('input',()=>{dirty=true;updatePublishButton()});
@@ -15,10 +15,25 @@ const money=(n:number)=>new Intl.NumberFormat('es-CL',{style:'currency',currency
 const leave=()=>!busy&&(!dirty||confirm('Tienes cambios sin guardar. ¿Quieres descartarlos?'));
 async function api(path:string,options?:RequestInit):Promise<any>{const r=await fetch(path,options);const data:any=await r.json().catch(()=>({error:'Respuesta no válida. Vuelve a iniciar sesión.'}));if(!r.ok)throw Error(data.error||'No se pudo completar la operación. Inténtalo nuevamente.');return data}
 let publishInProgress=false;
-function updatePublishButton(){const button=$<HTMLButtonElement>('publish-content');button.disabled=pendingChanges===0||dirty||busy||publishing||publishInProgress}
+function updatePublishButton(){const button=$<HTMLButtonElement>('publish-content');button.textContent=retryAvailable&&pendingChanges===0?'Reintentar publicación':'Publicar cambios';button.disabled=!canPublish||(pendingChanges===0&&!retryAvailable)||dirty||busy||publishing||publishInProgress;$('publish-bar').dataset.pending=String(pendingChanges>0);$('publish-bar').dataset.publishing=String(publishInProgress)}
+function renderPublishChanges(changes:any[]){
+ const list=$<HTMLUListElement>('publish-change-list');
+ if(!changes.length){list.hidden=true;list.replaceChildren();return}
+ const visible=changes.slice(0,5).map(change=>`${change.content_type==='book'?'Libro':'Nota'} · ${change.title}${change.action==='created'?' (nuevo)':change.action==='deleted'?' (eliminado)':''}`);
+ if(changes.length>visible.length)visible.push(`y ${changes.length-visible.length} más`);
+ list.innerHTML=visible.map(item=>`<li>${escape(item)}</li>`).join('');list.hidden=false;
+}
 async function refreshPublishState(){
- try{const state=await api('/api/admin/publish');pendingChanges=Number(state.pending)||0;publishInProgress=!!state.publishing;$('publish-state').removeAttribute('data-error');$('publish-state').textContent=publishInProgress?'Ya hay una solicitud de publicación en curso.':pendingChanges?'Hay cambios guardados pendientes de publicar.':'No hay cambios pendientes de publicación.'}
- catch(e){pendingChanges=0;publishInProgress=false;$('publish-state').textContent=(e as Error).message;$('publish-state').setAttribute('data-error','true')}
+ try{
+  const state=await api('/api/admin/publish');pendingChanges=Number(state.pending)||0;publishInProgress=!!state.publishing;retryAvailable=!!state.retry_available;canPublish=state.can_publish!==false;
+  const changes=pendingChanges>0?(state.changes||[]):(state.last_changes||[]);renderPublishChanges(changes);
+  const types=new Set(changes.map((change:any)=>change.content_type));
+  const summary=changes.length?`${changes.length} ${changes.length===1?'cambio':'cambios'}${types.size?`: ${[...types].map(type=>{const count=changes.filter((change:any)=>change.content_type===type).length;return `${count} ${type==='book'?(count===1?'libro':'libros'):(count===1?'nota':'notas')}`}).join(', ')}`:''}.`:pendingChanges?`${pendingChanges} cambios guardados.`:'';
+  const mainLink=$<HTMLAnchorElement>('publish-production-link');mainLink.hidden=canPublish;
+  $('publish-state').removeAttribute('data-error');
+  $('publish-state').textContent=!canPublish?'Esta vista previa no puede confirmar la publicación. Usa el administrador principal.':state.publishing?'Preparando la publicación…':state.build_pending?'Build en curso. Esta página confirmará cuando el sitio esté actualizado.':state.retry_available?'No se confirmó el build. Revisa Cloudflare o vuelve a intentarlo.':pendingChanges?`${summary} Publica cuando termines tus cambios.`:state.requested_revision>0&&state.build_revision>=state.requested_revision?`Sitio actualizado${summary?` · última publicación: ${summary}`:'.'}`:'No hay cambios pendientes de publicación.';
+ }
+ catch(e){pendingChanges=0;publishInProgress=false;retryAvailable=false;$('publish-state').textContent=(e as Error).message;$('publish-state').setAttribute('data-error','true')}
  updatePublishButton()
 }
 function render(){
@@ -29,7 +44,7 @@ function render(){
  if(!shown.length){$('content-list').innerHTML='<div class="console-empty"><h3>'+(q||filter?'No hay coincidencias':section==='orders'?'Aún no hay pedidos':section==='books'?'Tu catálogo empieza aquí':'Tu primera nota')+'</h3><p>'+(q||filter?'Prueba otro título, autor o estado.':section==='orders'?'Los pedidos aparecerán aquí cuando se inicie una compra.':section==='books'?'Selecciona Nuevo libro para añadir una publicación.':'Selecciona Nueva nota para empezar a escribir.')+'</p></div>';return}
  if(section==='orders'){
  $('content-list').innerHTML=shown.map(r=>'<article class="order-card"><header><div><h3>'+escape(r.name||'Sin nombre')+'</h3><small>'+escape(r.id)+'</small></div><span class="order-status order-status-'+escape(r.status)+'">'+escape(({paid:'Pagado',pending:'Pendiente',released:'Cancelado',error:'Error'} as any)[r.status]||r.status)+'</span></header><section><h4>Compra</h4><ul class="order-items">'+(r.items||[]).map((item:any)=>'<li><span>'+escape(item.title)+'</span><small>'+escape(item.quantity)+' × '+money(item.unit_price_clp)+'</small></li>').join('')+'</ul></section><section><h4>Contacto y envío</h4><p>'+escape(r.email||'Sin correo')+'<br>'+escape(r.phone||'Sin teléfono')+'<br>'+escape(r.address||'Sin dirección')+'</p></section><footer><time>'+escape(new Date(r.created_at).toLocaleDateString('es-CL'))+'</time><strong>'+money(r.amount_clp)+'</strong></footer></article>').join('');return}
- $('content-list').innerHTML='<table><thead><tr><th>Título</th><th>Estado</th><th>'+(section==='books'?'Disponibles / precio':'Fecha')+'</th><th>Acción</th></tr></thead><tbody>'+shown.map((r,i)=>{const image=safeImage(coverOf(r));return '<tr><td>'+(image?'<img class="admin-cover-thumb" src="'+escape(image)+'" alt="Portada de '+escape(r.title)+'" loading="lazy">':'<span class="admin-cover-placeholder" aria-hidden="true">Sin portada</span>')+escape(r.title)+'<br><small>'+escape((r.authors||[]).join(', '))+'</small></td><td>'+(r.published?'Publicado':'Borrador')+'</td><td>'+(section==='books'?escape(r.available_quantity??'—')+' · '+money(r.price_clp):escape(new Date(r.published_at).toLocaleDateString('es-CL')))+'</td><td><button data-edit="'+i+'">Editar</button></td></tr>'}).join('')+'</tbody></table>';
+ $('content-list').innerHTML='<table class="content-record-table" role="table"><thead role="rowgroup"><tr role="row"><th role="columnheader">Publicación</th><th role="columnheader">Estado</th><th role="columnheader">'+(section==='books'?'Disponibles / precio':'Fecha')+'</th><th role="columnheader">Acción</th></tr></thead><tbody role="rowgroup">'+shown.map((r,i)=>{const image=safeImage(coverOf(r));const status=r.published?'Publicado':'Borrador';const detail=section==='books'?escape(r.available_quantity??'—')+' disponibles · '+money(r.price_clp):escape(new Date(r.published_at).toLocaleDateString('es-CL'));return '<tr role="row"><td role="cell" data-label="Publicación">'+(image?'<img class="admin-cover-thumb" src="'+escape(image)+'" alt="Portada de '+escape(r.title)+'" loading="lazy">':'<span class="admin-cover-placeholder" aria-hidden="true">Sin portada</span>')+'<span class="record-title">'+escape(r.title)+'</span><small class="record-author">'+escape((r.authors||[]).join(', '))+'</small></td><td role="cell" data-label="Estado"><span class="record-status '+(r.published?'is-published':'is-draft')+'">'+status+'</span></td><td role="cell" data-label="'+(section==='books'?'Disponibles / precio':'Fecha')+'">'+detail+'</td><td role="cell" data-label="Acción"><button data-edit="'+i+'" aria-label="Editar '+escape(r.title)+'">Editar</button></td></tr>'}).join('')+'</tbody></table>';
  $('content-list').querySelectorAll<HTMLButtonElement>('[data-edit]').forEach(b=>b.onclick=()=>open(shown[Number(b.dataset.edit)]));
 }
 async function load(){
@@ -81,9 +96,16 @@ $('content-cover').onchange=async()=>{
  catch(e){$('save-message').textContent=(e as Error).message}finally{busy=false;$<HTMLButtonElement>('save-content').disabled=false;updatePublishButton()}
 };
 $('publish-content').addEventListener('click',async()=>{
- if(publishing||dirty||busy||pendingChanges===0)return;
+ if(publishing||dirty||busy||(pendingChanges===0&&!retryAvailable))return;
+ if(retryAvailable&&pendingChanges===0){
+  publishing=true;updatePublishButton();
+  try{await api('/api/admin/publish',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({retry:true})});await refreshPublishState();$('admin-message').textContent='Reintento solicitado. El estado se actualizará cuando termine el build.'}
+  catch(e){$('publish-state').textContent=(e as Error).message;$('publish-state').setAttribute('data-error','true')}
+  finally{publishing=false;updatePublishButton()}
+  return;
+ }
  publishing=true;updatePublishButton();$('publish-state').textContent='Solicitando publicación a Cloudflare…';
- try{const result=await api('/api/admin/publish',{method:'POST'});await refreshPublishState();$('admin-message').textContent=result.unchanged?'No había cambios pendientes.':result.publishing?'Ya hay una publicación en curso.':'Publicación solicitada a Cloudflare. Los cambios se verán cuando termine el build.'}
+ try{const result=await api('/api/admin/publish',{method:'POST'});await refreshPublishState();$('admin-message').textContent=result.unchanged?'No había cambios pendientes.':result.publishing?'Ya hay una publicación en curso.':'Solicitud enviada a Cloudflare.'}
  catch(e){$('publish-state').textContent=(e as Error).message;$('admin-message').textContent='No se pudo iniciar la publicación. Los cambios siguen guardados.'}
  finally{publishing=false;updatePublishButton()}
 });
@@ -94,9 +116,9 @@ form.onsubmit=async e=>{
  if(section==='books')Object.assign(payload,{price_clp:Number(field('price_clp').value),stock_on_hand:Number(field('stock_on_hand').value),description:body});
  else Object.assign(payload,{description:field('summary').value,body_markdown:body,published_at:new Date(field('published_at').value+'T12:00:00Z').toISOString()});
  busy=true;$<HTMLButtonElement>('save-content').disabled=true;$('save-message').textContent='Guardando…';
- try{await api('/api/admin/'+section,{method:selected?'PATCH':'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});dirty=false;$('edit-view').hidden=true;$('list-view').hidden=false;$('admin-message').textContent='Cambios guardados. Publícalos cuando estén listos.';await Promise.all([load(),refreshPublishState()])}
+ try{await api('/api/admin/'+section,{method:selected?'PATCH':'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});dirty=false;$('edit-view').hidden=true;$('list-view').hidden=false;$('admin-message').textContent='Guardado en Supabase. El sitio público no cambia hasta publicar el lote.';await Promise.all([load(),refreshPublishState()])}
  catch(e){$('save-message').textContent=(e as Error).message}finally{busy=false;$<HTMLButtonElement>('save-content').disabled=false;updatePublishButton()}
 };
 window.addEventListener('beforeunload',e=>{if(dirty||busy){e.preventDefault();e.returnValue=''}});
 load();
-refreshPublishState();window.setInterval(()=>{if(document.visibilityState==='visible')refreshPublishState()},30000);
+refreshPublishState();window.setInterval(()=>{if(document.visibilityState==='visible')refreshPublishState()},15000);
