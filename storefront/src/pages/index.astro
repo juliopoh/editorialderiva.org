@@ -3,25 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import BookCard from '../components/BookCard.astro';
 import {newestBooks,posts,date} from '../lib/content';
 ---
-<Layout><section class="hero"><div class="wrap hero-grid"><div class="hero-copy"><h1>Poesía<br/>& memoria.</h1><p>Libros para encontrarnos.<br/>Desde Villa Alegre, a la deriva.</p><a class="button" href="/catalogo/">Explorar el catálogo</a></div><div class="hero-books" aria-label="Los libros más recientes">{newestBooks.slice(0,3).map((b,i)=><a href={`/catalogo/${b.slug}/`} class={`hero-book hero-book-${i}`} data-book-index={i} aria-label={`${b.title}, publicado en ${b.year}`}><span class="hero-book-cover"><img src={b.image} alt={b.title} width="260" height="370" fetchpriority={i===0?'high':'auto'}/></span><span class="hero-book-title"><strong>{b.title}</strong><small class="hero-book-author">{b.authors.join(', ')}</small></span></a>)}</div></div><div class="wrap hero-bottom"><span>Voces propias, libros hechos en el Maule.</span><a class="text-link" href="/nosotros/">Conoce la editorial</a></div></section>
+<Layout><section class="hero"><div class="wrap hero-grid"><div class="hero-copy"><h1>Poesía<br/>& memoria.</h1><p>Libros para encontrarnos.<br/>Desde Villa Alegre, a la deriva.</p><a class="button" href="/catalogo/">Explorar el catálogo</a></div><div class="hero-books" aria-label="Los libros más recientes">{newestBooks.slice(0,3).map((b,i)=><a href={`/catalogo/${b.slug}/`} class={`hero-book hero-book-${i}`} aria-label={`${b.title}, ${b.authors.join(', ' )}`}><span class="hero-book-cover"><img src={b.image} alt={b.title} width="260" height="370" fetchpriority={i===0?'high':'auto'}/></span></a>)}</div></div><div class="wrap hero-bottom"><span>Voces propias, libros hechos en el Maule.</span><a class="text-link" href="/nosotros/">Conoce la editorial</a></div></section>
 <section class="wrap section"><div class="section-heading"><h2>Libros recientes</h2><a class="text-link" href="/catalogo/">Ver todos los libros</a></div><div class="book-grid">{newestBooks.slice(0,4).map(book=><BookCard book={book}/>)}</div></section>
 <section class="editorial-band"><div class="wrap"><h2>Un lugar para<br/>las voces propias.</h2><div><p>Editorial Deriva es un proyecto colectivo que se materializa el año 2019 en la comuna de Villa Alegre, región del Maule.</p><a class="text-link" href="/nosotros/">Conoce la editorial</a></div></div></section>
 <section class="wrap section"><div class="section-heading"><h2>Notas a la deriva</h2><a class="text-link" href="/blog/">Todas las notas</a></div><div class="post-grid">{posts.slice(0,3).map(p=><article class="post-card"><a href={`/blog/${p.slug}/`} aria-label={p.title}><img src={p.image} alt="" loading="lazy" width="600" height="400"/></a><p class="post-date">{date(p.date)}</p><h3><a href={`/blog/${p.slug}/`}>{p.title}</a></h3><p>{p.authors.join(', ')}</p></article>)}</div></section></Layout>
-<script>
-  const heroBooks = document.querySelector<HTMLElement>('.hero-books');
-  if (heroBooks) {
-    heroBooks.addEventListener('pointerover', (event) => {
-      const cover = (event.target as HTMLElement).closest<HTMLImageElement>('.hero-book img');
-      const book = cover?.closest<HTMLElement>('.hero-book');
-      const previousCover = (event.relatedTarget as HTMLElement | null)?.closest?.('img');
-      const previousBook = previousCover?.closest<HTMLElement>('.hero-book');
-      if (book && heroBooks.contains(book) && book !== previousBook) {
-        heroBooks.dataset.selected = book.dataset.bookIndex ?? '0';
-      }
-    });
-    heroBooks.addEventListener('focusin', (event) => {
-      const book = (event.target as HTMLElement).closest<HTMLElement>('.hero-book');
-      if (book && heroBooks.contains(book)) heroBooks.dataset.selected = book.dataset.bookIndex ?? '0';
-    });
-  }
-</script>
