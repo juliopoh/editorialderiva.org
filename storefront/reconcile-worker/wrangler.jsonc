@@ -1,0 +1,12 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "editorial-deriva-order-reconciler",
+  "main": "./index.ts",
+  "compatibility_date": "2026-12-05",
+  "triggers": {
+    "crons": ["*/30 * * * *"]
+  },
+  "vars": {
+    "RECONCILE_URL": "https://editorial-deriva.pages.dev/api/reconcile-orders"
+  }
+}

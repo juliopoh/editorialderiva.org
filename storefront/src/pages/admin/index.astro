@@ -1,0 +1,43 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import '../../styles/admin.css';
+---
+<Layout title="Administración">
+<section class="wrap admin-console">
+<header class="console-heading"><div><h1>Administración</h1><p>Catálogo, notas y pedidos de Editorial Deriva.</p></div><a href="/">Ver sitio</a></header>
+<nav class="console-nav" aria-label="Administración"><button data-section="books" aria-current="page">Libros</button><button data-section="posts">Notas</button><button data-section="orders">Pedidos</button></nav>
+<p id="admin-message" role="status" aria-live="polite"></p>
+<section id="publish-bar" class="publish-bar" aria-label="Publicación del sitio" data-pending="false" data-publishing="false">
+<div class="publish-copy"><p id="publish-state" role="status" aria-live="polite">Consultando cambios pendientes…</p><ul id="publish-change-list" aria-label="Contenido de esta publicación" hidden></ul><a id="publish-production-link" href="https://editorial-deriva.pages.dev/admin/" hidden>Ir al administrador principal</a></div>
+<button id="publish-content" class="button" type="button" disabled>Publicar cambios</button></section>
+<section id="list-view">
+<div class="console-tools"><h2 id="list-title">Libros</h2><button id="create-content" class="button">Nuevo libro</button></div>
+<div class="console-filters"><label>Buscar<input id="content-search" type="search" placeholder="Título o autor"></label><label>Estado<select id="content-filter"><option value="">Todos</option><option value="published">Publicados</option><option value="draft">Borradores</option></select></label><button id="reload-content" type="button">Actualizar</button></div>
+<p id="result-count" class="console-count" role="status"></p>
+<div id="content-list" class="console-table" aria-live="polite">Cargando…</div>
+</section>
+<section id="edit-view" hidden>
+<button id="back-list" type="button">Volver a la lista</button>
+<h2 id="editor-title">Nuevo libro</h2>
+<form id="content-form">
+<div class="console-fields">
+<label>Título<input name="title" required maxlength="300"></label>
+<label>Dirección (slug)<input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" title="Usa letras minúsculas, números y guiones." aria-describedby="slug-help"><small id="slug-help">Se genera con el título. En contenido existente se conserva para no cambiar el enlace.</small></label>
+<label>Autores<input name="authors" placeholder="Separados por coma"></label>
+<label data-book>Precio CLP<input name="price_clp" type="number" min="0" step="1"></label>
+<label data-book>Fecha de publicación<input name="book_published_at" type="date" min="1400-01-01" max="2100-12-31" required></label>
+<small data-book class="full publication-date-help">En libros con solo el año registrado, la fecha inicial es el 1 de enero. Ajusta el día si conoces la fecha exacta.</small>
+<label data-book id="initial-stock">Stock inicial<input name="stock_on_hand" type="number" min="0" step="1" value="0"></label>
+<p data-book id="stock-info" hidden></p>
+<label data-post hidden>Fecha de publicación<input name="published_at" type="date"></label>
+<label class="full" data-post hidden>Resumen<textarea name="summary" rows="3"></textarea></label>
+<div class="full cover-field"><label for="content-cover">Portada</label><input id="content-cover" type="file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG o WebP. Máximo 10 MB.</small><img id="content-preview" alt="Portada seleccionada" hidden></div>
+<div class="full"><p id="body-label" class="field-label">Descripción</p><div id="content-editor" role="group" aria-labelledby="body-label"></div></div>
+<div class="full publication-field"><label class="publish-control"><input name="published" type="checkbox"> Incluir en el sitio público</label><small>Guardar conserva los cambios en Supabase. El sitio público se actualiza cuando publiques el lote desde la lista.</small></div>
+</div>
+<div class="console-actions"><button type="submit" class="button" id="save-content">Guardar cambios</button><button id="cancel-content" type="button">Cancelar</button><span id="save-message" role="status"></span></div>
+</form>
+</section>
+</section>
+</Layout>
+<script src="../../lib/admin.ts"></script>

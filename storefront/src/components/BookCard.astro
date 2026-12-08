@@ -1,0 +1,10 @@
+---
+import { money, books } from '../lib/content';
+interface Props { book: typeof books[number]; eager?:boolean }
+const {book,eager=false}=Astro.props;
+---
+<article class="book-card" data-book data-title={`${book.title} ${book.authors.join(' ')}`.toLowerCase()} data-categories={JSON.stringify(book.categories)}><a href={`/catalogo/${book.slug}/`} class="book-cover"><span class="book-cover-art"><img src={book.image} alt={`Portada de ${book.title}`} loading={eager?'eager':'lazy'} decoding="async" width="320" height="440"/></span></a><div class="book-info"><p class="book-author">{book.authors.join(', ')}</p><h3><a href={`/catalogo/${book.slug}/`}>{book.title}</a></h3><p class="price">{money(book.price)}</p><button class="card-add" type="button" data-add-book={book.id}>Añadir a mi selección</button></div></article>
+<script>
+import {addBook} from '../lib/cart';
+document.querySelectorAll<HTMLButtonElement>('[data-add-book]').forEach(button=>button.addEventListener('click',()=>{if(addBook(button.dataset.addBook!)){button.textContent='Añadido a mi selección';window.dispatchEvent(new CustomEvent('selection:added',{detail:{title:button.closest('.book-card')?.querySelector('h3')?.textContent?.trim()}}));button.setAttribute('aria-pressed','true');setTimeout(()=>{button.textContent='Añadir a mi selección';button.removeAttribute('aria-pressed')},1600)}}));
+</script>
