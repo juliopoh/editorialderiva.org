@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import {posts,date} from '../../lib/content';
+const monthYear = (value:string) => new Intl.DateTimeFormat('es-CL',{month:'long',year:'numeric',timeZone:'America/Santiago'}).formatToParts(new Date(value)).filter(part=>part.type==='month'||part.type==='year').map(part=>part.value).join(' ');
 ---
-<Layout title="Notas"><section class="wrap section"><div class="page-heading"><h1>Notas a la deriva</h1><p>Textos, conversaciones y encuentros alrededor de nuestros libros.</p></div><div class="post-grid">{posts.map((p,i)=><article class="post-card"><a href={`/blog/${p.slug}/`} aria-label={p.title}><img src={p.image} alt="" loading={i<3?'eager':'lazy'} width="600" height="400"/></a><p class="post-date">{date(p.date)}</p><h2><a href={`/blog/${p.slug}/`}>{p.title}</a></h2><p>{p.authors.join(', ')}</p></article>)}</div></section></Layout>
+<Layout title="Notas"><section class="wrap section"><div class="page-heading"><h1>Notas y apuntes</h1><p>Textos, conversaciones y encuentros alrededor de nuestros libros.</p></div><div class="post-grid">{posts.map((p,i)=><article class="post-card"><a href={`/blog/${p.slug}/`} aria-label={p.title}><img src={p.image} alt="" loading={i<3?'eager':'lazy'} width="600" height="400"/></a><p class="post-date">{monthYear(p.date)}</p><h2><a href={`/blog/${p.slug}/`}>{p.title}</a></h2><p>{p.authors.join(', ')}</p></article>)}</div></section></Layout>
