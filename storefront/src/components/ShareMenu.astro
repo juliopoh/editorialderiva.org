@@ -1,0 +1,55 @@
+---
+interface Props { title: string; url: string; placement?: 'book'|'article'; }
+const {title,url,placement='book'}=Astro.props;
+const whatsappUrl=`https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`;
+const facebookUrl=`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
+const xUrl=`https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`;
+---
+<details class={`share-control ${placement}-share`} data-share-url={url} data-share-title={title}>
+  <summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4m-6.6 7 6.6 4.4"/></svg><span>Compartir</span></summary>
+  <div class="share-popover">
+    <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+    <a href={facebookUrl} target="_blank" rel="noopener noreferrer">Facebook</a>
+    <a href={xUrl} target="_blank" rel="noopener noreferrer">X</a>
+    <button type="button" data-native-share>Más opciones</button>
+    <button type="button" data-share-copy>Copiar enlace</button>
+    <p role="status" aria-live="polite" data-share-status></p>
+  </div>
+</details>
+<script>
+document.querySelectorAll<HTMLDetailsElement>('.share-control').forEach(control=>{
+  const url=control.dataset.shareUrl||window.location.href;
+  const title=control.dataset.shareTitle||document.title;
+  const status=control.querySelector<HTMLElement>('[data-share-status]');
+  const nativeButton=control.querySelector<HTMLButtonElement>('[data-native-share]');
+  const copyButton=control.querySelector<HTMLButtonElement>('[data-share-copy]');
+  if(!navigator.share&&nativeButton)nativeButton.hidden=true;
+  nativeButton?.addEventListener('click',async()=>{
+    if(!navigator.share)return;
+    try{await navigator.share({title,text:`${title} — Editorial Deriva`,url});control.open=false}
+    catch(error){if(error instanceof DOMException&&error.name==='AbortError')return;if(status)status.textContent='No se pudo abrir el menú para compartir.'}
+  });
+  copyButton?.addEventListener('click',async()=>{
+    try{
+      if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(url);
+      else{const field=document.createElement('textarea');field.value=url;field.setAttribute('readonly','');field.style.position='fixed';field.style.opacity='0';document.body.append(field);field.select();const copied=document.execCommand('copy');field.remove();if(!copied)throw new Error('Clipboard unavailable')}
+      if(status)status.textContent='Enlace copiado';
+    }catch{if(status)status.textContent='No se pudo copiar el enlace.'}
+  });
+});
+</script>
+<style>
+  .share-control { position: relative; display: inline-block; margin: 0; color: var(--ink); font: 14px/1.4 Manrope, sans-serif; }
+  .share-control summary { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 0; border: 0; background: transparent; cursor: pointer; list-style: none; }
+  .share-control summary::-webkit-details-marker { display: none; }
+  .share-control summary:hover { color: var(--ocean); }
+  .article-share { display: block; width: 100%; margin: 32px 0 24px; }
+  .article-share summary { display: flex; width: max-content; margin-left: auto; }
+  .article-share .share-popover { right: 0; left: auto; }
+  .share-control summary svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .share-popover { position: absolute; top: calc(100% + 6px); left: 0; z-index: 5; display: grid; width: 190px; padding: 6px; border: 1px solid var(--line); background: var(--paper); }
+  .share-popover a, .share-popover button { display: block; width: 100%; min-height: 40px; padding: 9px 10px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+  .share-popover a:hover, .share-popover button:hover { background: var(--sea); color: var(--ink); }
+  .share-popover [hidden] { display: none; }
+  .share-popover [role="status"] { min-height: 0; margin: 0; padding: 0 10px; color: var(--muted); font-size: 12px; }
+</style>

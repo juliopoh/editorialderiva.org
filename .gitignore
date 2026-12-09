@@ -68,4 +68,5 @@ storefront/dist/
 storefront/.astro/
 storefront/.wrangler/
 storefront/src/data/generated-content.json
+storefront/public/share-previews/
 supabase/.temp/

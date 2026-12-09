@@ -1,8 +1,9 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import ShareMenu from '../../components/ShareMenu.astro';
 import {posts,markdown,date} from '../../lib/content';
 export function getStaticPaths(){return posts.map(post=>({params:{slug:post.slug},props:{post}}))}
 const {post}=Astro.props;
 const body = post.body;
 ---
-<Layout title={post.title} description={post.description} image={post.image}><article class="wrap section article"><a class="text-link" href="/blog/">Todas las notas</a><header class="article-header"><h1>{post.title}</h1><p>{post.authors.join(', ')} <span aria-hidden="true">·</span> <time datetime={post.date}>{date(post.date)}</time></p></header><img class="article-cover" src={post.image} alt="" width="1000" height="650"/><div class="prose article-body" set:html={markdown(body)}/><a class="text-link article-end" href="/blog/">Seguir leyendo</a></article></Layout>
+<Layout title={post.title} description={post.description} image={`/share-previews/notes/${post.slug}.jpg`}><article class="wrap section article"><a class="text-link" href="/blog/">Todas las notas</a><header class="article-header"><h1>{post.title}</h1><p>{post.authors.join(', ')} <span aria-hidden="true">·</span> <time datetime={post.date}>{date(post.date)}</time></p></header><img class="article-cover" src={post.image} alt="" width="1000" height="650"/><div class="prose article-body" set:html={markdown(body)}/><ShareMenu placement="article" title={post.title} url={new URL(Astro.url.pathname,Astro.site).href}/><a class="text-link article-end" href="/blog/">Seguir leyendo</a></article></Layout>

@@ -8,14 +8,15 @@ import '@fontsource/manrope/latin-600.css';
 interface Props { title?:string; description?:string; image?:string; }
 const {title='Poesía & memoria',description='Editorial independiente de Villa Alegre, región del Maule. Descubre nuestro catálogo de poesía, narrativa y memoria.',image='/deriva.svg'}=Astro.props;
 const canonical=new URL(Astro.url.pathname,Astro.site);
+const shareImage=new URL(image,Astro.site);
 const current=Astro.url.pathname;
 ---
-<!doctype html><html lang="es-CL"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{title} | Editorial Deriva</title><meta name="description" content={description}/><link rel="canonical" href={canonical}/><link rel="icon" type="image/svg+xml" href="/deriva-circle.svg"/><meta property="og:title" content={`${title} | Editorial Deriva`}/><meta property="og:description" content={description}/><meta property="og:type" content="website"/><meta property="og:url" content={canonical}/><meta property="og:image" content={new URL(image,Astro.site)}/><meta name="theme-color" content="#164e63"/></head>
+<!doctype html><html lang="es-CL"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{title} | Editorial Deriva</title><meta name="description" content={description}/><link rel="canonical" href={canonical}/><link rel="icon" type="image/svg+xml" href="/deriva-circle.svg"/><meta property="og:site_name" content="Editorial Deriva"/><meta property="og:locale" content="es_CL"/><meta property="og:title" content={`${title} | Editorial Deriva`}/><meta property="og:description" content={description}/><meta property="og:type" content="website"/><meta property="og:url" content={canonical}/><meta property="og:image" content={shareImage.href}/><meta property="og:image:secure_url" content={shareImage.href}/><meta property="og:image:type" content="image/jpeg"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:alt" content={title}/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content={`${title} | Editorial Deriva`}/><meta name="twitter:description" content={description}/><meta name="twitter:image" content={shareImage.href}/><meta name="twitter:image:alt" content={title}/><meta name="theme-color" content="#164e63"/></head>
 <body><a class="skip-link" href="#main">Saltar al contenido</a>
 <header class="site-header wrap"><a class="brand" href="/" aria-label="Editorial Deriva, inicio"><img src="/logo.svg" width="190" height="39" alt="Editorial Deriva"/></a><nav aria-label="Principal"><a href="/catalogo/" aria-current={current.startsWith('/catalogo')?'page':undefined}>Catálogo</a><a href="/blog/" aria-current={current.startsWith('/blog')?'page':undefined}>Notas</a><a href="/nosotros/" aria-current={current==='/nosotros/'?'page':undefined}>La editorial</a><a class="cart-link" href="/seleccion/">Mi selección <span data-cart-count>0</span></a></nav></header>
 <main id="main"><slot/></main>
 <div class="selection-toast" role="status" aria-live="polite" aria-atomic="true" hidden><span class="selection-toast-copy">Añadido a tu selección</span><a href="/seleccion/">Ver selección</a></div>
-<footer><div class="wrap footer-grid"><div><a class="footer-name" href="/" aria-label="Editorial Deriva, inicio"><img src="/deriva-circle.svg" width="40" height="40" alt="" aria-hidden="true"/></a><p>© Editorial Deriva<br/>Calle Los Artesanos nro. 195<br/>Villa Alegre, región del Maule</p></div><div><h2>Sigamos en contacto</h2><a href="mailto:contacto@editorialderiva.org">contacto@editorialderiva.org</a><a href="tel:+56962152893">+56 9 6215 2893</a></div><div><h2>Explora</h2><a href="/catalogo/">Catálogo</a><a href="/blog/">Notas</a><a href="/nosotros/">La editorial</a></div></div><div class="wrap footer-bottom">Desarrollado por <a href="https://piducan.dev/" target="_blank" rel="noopener noreferrer">piducancore</a></div></footer>
+<footer><div class="wrap footer-grid"><div class="footer-explore"><h2>Explora</h2><a href="/catalogo/">Catálogo</a><a href="/blog/">Notas</a><a href="/nosotros/">La editorial</a></div><div class="footer-identity"><a class="footer-name" href="/" aria-label="Editorial Deriva, inicio"><img src="/deriva-circle.svg" width="40" height="40" alt="" aria-hidden="true"/></a><p>© Editorial Deriva<br/>Calle Los Artesanos nro. 195<br/>Villa Alegre, región del Maule</p></div><div class="footer-contact"><h2>Sigamos en contacto</h2><a href="mailto:contacto@editorialderiva.org">contacto@editorialderiva.org</a><a href="tel:+56962152893">+56 9 6215 2893</a><div class="footer-socials" aria-label="Redes sociales"><a href="https://www.facebook.com/editoderiva/" target="_blank" rel="noopener noreferrer" aria-label="Facebook de Editorial Deriva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8.2h2.8l.4-3.2h-3.2v-2c0-.9.3-1.5 1.6-1.5h1.7V3.2c-.3 0-1.3-.2-2.5-.2-2.5 0-4.2 1.5-4.2 4.3v2.3H7.3v3.2h2.8V21h3.4Z"/></svg></a><a href="https://www.instagram.com/editorial_deriva/" target="_blank" rel="noopener noreferrer" aria-label="Instagram de Editorial Deriva"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.7" cy="6.7" r=".9" class="social-icon-dot"/></svg></a><a href="https://www.youtube.com/channel/UC_z9i4keVEGH_rE1oP1ouMw" target="_blank" rel="noopener noreferrer" aria-label="YouTube de Editorial Deriva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.6 3.6 12 3.6 12 3.6s-7.6 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.8.5 9.4.5 9.4.5s7.6 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg></a></div></div></div><div class="wrap footer-bottom">Desarrollado por <a href="https://piducan.dev/" target="_blank" rel="noopener noreferrer">piducancore</a></div></footer>
 <style>
   .site-header { position: sticky; top: 0; z-index: 20; width: 100%; max-width: none; margin-inline: 0; padding-inline: max(48px, calc((100vw - 1280px) / 2)); background: var(--paper); transition: transform 220ms cubic-bezier(.22, .61, .36, 1); }
   .site-header.is-hidden { transform: translateY(-105%); }
@@ -23,11 +24,31 @@ const current=Astro.url.pathname;
   .footer-name { display: inline-flex; width: 48px; height: 48px; align-items: center; justify-content: center; border-radius: 50%; background: transparent; filter: none; line-height: 0; }
   .footer-name img { width: 40px; height: 40px; object-fit: contain; }
   .footer-name + p { margin-top: 10px; }
+  .footer-socials { display: flex; align-items: center; gap: 18px; margin-top: 18px; }
+  .footer-grid { grid-template-areas: 'contact identity explore'; grid-template-columns: minmax(0, 1fr) minmax(180px, auto) minmax(0, 1fr); column-gap: clamp(48px, 9vw, 144px); align-items: start; }
+  .footer-contact { grid-area: contact; }
+  .footer-identity { grid-area: identity; }
+  .footer-explore { grid-area: explore; }
+  .footer-contact { justify-self: start; text-align: left; }
+  .footer-identity { justify-self: center; text-align: center; }
+  .footer-explore { justify-self: end; text-align: right; }
+  .footer-identity .footer-name { margin-inline: auto; }
+  .footer-identity p { margin-inline: auto; }
+  .footer-socials { justify-content: flex-start; }
+  .footer-bottom { text-align: center; }
+  .footer-socials a { display: grid; width: 24px; height: 24px; place-items: center; color: #fff; }
+  .footer-socials a:hover { opacity: .7; }
+  .footer-socials svg { display: block; width: 20px; height: 20px; fill: currentColor; }
+  .footer-socials a:nth-child(2) svg { fill: none; stroke: currentColor; stroke-width: 1.8; }
+  .footer-socials .social-icon-dot { fill: currentColor; stroke: none; }
   @media (max-width: 700px) {
     .site-header { padding-inline: 18px; }
     .site-header .brand { margin-inline: auto; }
-    .footer-grid { grid-template-columns: 1fr; justify-items: center; text-align: center; }
-    .footer-grid > div:first-child, .footer-grid > div:nth-child(2) { grid-column: 1 / -1; }
+    .footer-grid { grid-template-areas: 'identity' 'contact'; grid-template-columns: 1fr; column-gap: 0; justify-items: stretch; text-align: initial; }
+    .footer-explore { display: none; }
+    .footer-identity { justify-self: center; text-align: center; }
+    .footer-contact { justify-self: center; text-align: center; }
+    .footer-socials { justify-content: center; }
     .footer-bottom { text-align: center; }
   }
 </style>
