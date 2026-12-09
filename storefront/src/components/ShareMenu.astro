@@ -1,7 +1,8 @@
 ---
 interface Props { title: string; url: string; placement?: 'book'|'article'; }
 const {title,url,placement='book'}=Astro.props;
-const whatsappUrl=`https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`;
+const whatsappText=`${title}\n${url}`;
+const whatsappUrl=`https://api.whatsapp.com/send?text=${encodeURIComponent(whatsappText)}`;
 const facebookUrl=`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
 const xUrl=`https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`;
 ---
